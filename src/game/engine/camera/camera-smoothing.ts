@@ -1,4 +1,4 @@
-/** Shared follow response, matching the heavier VR tabletop movement. */
+/** Shared camera follow response. */
 export const CAMERA_FOLLOW_HALF_LIFE_MS = 250;
 
 export function cameraFollowAlpha(elapsedMs: number, halfLifeMs = CAMERA_FOLLOW_HALF_LIFE_MS): number {

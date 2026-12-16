@@ -1012,7 +1012,7 @@ canvas {
   .nh3d-stats-meter {
     display: flex;
     flex-direction: column;
-    min-width: calc(120px * var(--nh3d-xr-meter-width-scale, 1));
+    min-width: 120px;
   }
 
   .nh3d-stats-meter-label {
@@ -1162,7 +1162,7 @@ canvas {
 
     .nh3d-stats-meter {
       flex: 1 1 150px;
-      min-width: calc(130px * var(--nh3d-xr-meter-width-scale, 1));
+      min-width: 130px;
     }
 
     .nh3d-stats-group {
@@ -1253,7 +1253,7 @@ canvas {
 
     .nh3d-stats-meter {
       flex: 0 0 66px;
-      min-width: calc(60px * var(--nh3d-xr-meter-width-scale, 1));
+      min-width: 60px;
     }
 
     .nh3d-stats-group {
@@ -10635,3 +10635,7 @@ button.nh3d-technique-row {
 .nh3d-desktop-bottom-actions { flex-wrap: wrap; max-height: 60vh; overflow-y: auto; }
 
 .nh3d-action-label { display: block; min-width: 0; white-space: normal; word-break: normal; overflow-wrap: normal; }
+
+.nh3d-mobile-actions-sheet[data-mode="extended"] .nh3d-mobile-actions-customize {
+  display: none;
+}

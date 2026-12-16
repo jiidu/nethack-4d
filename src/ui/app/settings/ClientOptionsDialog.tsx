@@ -1,9 +1,7 @@
-import { QuestWebXrSettings } from "../../../quest/webxr/QuestWebXrControls";
 import { ActionLayoutSettings } from "./ActionLayoutSettings";
 import { SaveGameSettings } from "./SaveGameSettings";
 import { ClientOptionFontControl } from "./ClientOptionFontControl";
 import type { NethackRuntimeVersion } from "../../../runtime/types";
-import { isQuestApk } from "../../../quest/webxr/host";
 import { ClientOptionsUpdates } from "./ClientOptionsUpdates";
 import { ClientOptionToggleControl } from "./ClientOptionToggleControl";
 import { ClientOptionSelectControl } from "./ClientOptionSelectControl";
@@ -184,7 +182,7 @@ export function ClientOptionsDialog({
             data-nh3d-overflow-glow-host="parent"
             role="tablist"
           >
-            {clientOptionsTabs.filter(tab => tab.id !== "vr" || isQuestApk()).map((tab) => {
+            {clientOptionsTabs.map((tab) => {
               const isSelected = tab.id === selectedClientOptionsTab.id;
               return (
                 <button
@@ -305,7 +303,6 @@ export function ClientOptionsDialog({
                 }
                 return null;
               })}
-              {selectedClientOptionsTab.id === "vr" ? <QuestWebXrSettings /> : null}
               {selectedClientOptionsTab.id === "buttons" ? <ActionLayoutSettings commands={actionCommandNames} /> : null}
               <SoundPackSettings
                 onDialogActionsChange={(actions) => {

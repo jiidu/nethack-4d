@@ -1,11 +1,5 @@
 node_modules/
 dist/
-dist-quest/
-quest/.gradle/
-quest/.kotlin/
-quest/build/
-quest/app/build/
-quest/local.properties
 release/
 third_party/
 android/.gradle/
@@ -18,11 +12,3 @@ android/keystore.properties
 build/linux-libs/
 
 .wired-dev/
-
-# Pinned WebXR runtime checkout and native build dependencies
-quest/runtime/
-
-quest/keystore.properties
-quest/version-code.local.json
-quest/version-code.local.json.lock
-quest/version-code.local.json.tmp

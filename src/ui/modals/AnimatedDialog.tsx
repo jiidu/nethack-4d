@@ -64,8 +64,7 @@ const AnimatedDialog = forwardRef<HTMLDivElement, AnimatedDialogProps>(
     const disableAnimations =
       disableAnimationsProp ||
       (typeof document !== "undefined" &&
-        (document.documentElement.classList.contains("nh3d-disable-animated-transitions") ||
-          document.documentElement.classList.contains("nh3d-webxr-active")));
+        document.documentElement.classList.contains("nh3d-disable-animated-transitions"));
     const [shouldRender, setShouldRender] = useState(open);
     const [isExiting, setIsExiting] = useState(false);
     const [renderedChildren, setRenderedChildren] = useState(children);
@@ -111,7 +110,7 @@ const AnimatedDialog = forwardRef<HTMLDivElement, AnimatedDialogProps>(
       [onAnimationEnd, open],
     );
 
-    // Immediate VR mounts let parent layout effects measure the real popup
+    // Immediate mounts let parent layout effects measure the real popup
     // before its first paint instead of positioning it with an estimated height.
     if (disableAnimations ? !open : !shouldRender) {
       return null;

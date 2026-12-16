@@ -423,7 +423,7 @@ export class TilesetAssets {
       nh5TileIndex += 1
     ) {
       if (nh5TileIndex > 0 && (nh5TileIndex % 64 === 0 || performance.now() - sliceStartMs >= 1.5)) {
-        // A task boundary allows XR and the loading pane to paint. A resolved
+        // A task boundary allows the loading pane to paint. A resolved
         // Promise only yields to microtasks and would still starve frames.
         await new Promise<void>(resolve => setTimeout(resolve, 0));
         if (!isCurrent()) throw new Error("Tileset compilation superseded");

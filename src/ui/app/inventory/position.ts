@@ -111,7 +111,6 @@ export const resolveInventoryContextMenuPosition = (
   const regionRight = scrollRegionRect?.right;
   const regionTop = scrollRegionRect?.top;
   const regionBottom = scrollRegionRect?.bottom;
-  const immersive = document.documentElement.classList.contains("nh3d-webxr-active");
   const hasRegionBounds =
     typeof regionLeft === "number" &&
     Number.isFinite(regionLeft) &&
@@ -136,14 +135,13 @@ export const resolveInventoryContextMenuPosition = (
       minX = boundedMinX;
       maxX = boundedMaxX;
     }
-    if (!immersive && boundedMaxY >= boundedMinY) {
+    if (boundedMaxY >= boundedMinY) {
       minY = boundedMinY;
       maxY = boundedMaxY;
     }
   }
   const preferredX = anchorCenterX - safeWidth * 0.5;
-  const preferredY = immersive && typeof state.anchorTopY === "number" && Number.isFinite(state.anchorTopY)
-    ? state.anchorTopY - safeHeight : anchorBottomY;
+  const preferredY = anchorBottomY;
   return {
     x: Math.min(Math.max(preferredX, minX), maxX),
     y: Math.min(Math.max(preferredY, minY), maxY),

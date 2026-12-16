@@ -63,7 +63,7 @@ export class MessageSoundHooks {
         this.collectSoundVariations(key, pack).filter(v => v.enabled && v.volume > 0)
           .map(variation => ({key,variation})));
       let index = 0;
-      // Limit parallel fetch/decode work on mobile and standalone headsets.
+      // Limit parallel fetch/decode work on mobile.
       await Promise.all(Array.from({length:4}, async () => {
         while (!this.disposed && this.isSoundEnabled() && index < pending.length) {
           const {key,variation} = pending[index++];

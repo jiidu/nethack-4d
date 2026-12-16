@@ -1,6 +1,4 @@
 import * as THREE from "three";
-import { setNativeInputModeFps } from "../quest/webxr/native-input-mode";
-import { gameFrameTime } from "./engine/rendering/frame-time";
 import { WebHaptics } from "web-haptics";
 import { WorkerRuntimeBridge } from "../runtime";
 import type { RuntimeEvent } from "../runtime";
@@ -24,11 +22,9 @@ import { createEngineSystems, type EngineSystems } from "./engine/create-engine-
 /** Main engine composition, ordered lifecycle, and public UI controller. */
 class Nethack3DEngine implements Nethack3DEngineController {
   private readonly systems: EngineSystems;
-  private startupOnly = false;
   private runtimeGeneration = 0;
 
   constructor(options: Nethack3DEngineOptions) {
-    this.startupOnly = options.startupOnly === true;
     this.systems = createEngineSystems({
       initThreeJS: (...args) => this.initThreeJS(...args),
       initUI: (...args) => this.initUI(...args),
@@ -66,7 +62,6 @@ class Nethack3DEngine implements Nethack3DEngineController {
         ? "fps"
         : "normal";
     this.systems.engineState.clientOptions.fpsMode = this.systems.engineState.playMode === "fps";
-    setNativeInputModeFps(!this.startupOnly && this.systems.engineState.playMode === "fps");
     if (typeof options.loggingEnabled === "boolean") {
       setLoggingEnabled(options.loggingEnabled);
     }
@@ -80,10 +75,8 @@ class Nethack3DEngine implements Nethack3DEngineController {
       : null;
     this.systems.tileFaceTextureRotationDebug.initialize();
     this.initThreeJS();
-    if (!this.startupOnly) {
-      this.initUI();
-      void this.connectToRuntime();
-    }
+    this.initUI();
+    void this.connectToRuntime();
     this.systems.engineState.uiAdapter.setNumberPadModeEnabled(this.systems.inputCommands.numberPadModeEnabled);
     this.systems.engineState.uiAdapter.setRepeatActionVisible(false);
     this.systems.engineState.uiAdapter.setGameOver({ ...this.systems.gameOver.gameOverState });
@@ -106,57 +99,6 @@ class Nethack3DEngine implements Nethack3DEngineController {
       // the option-change path never fires; initialize it directly.
       this.systems.terminalRendering.enterTerminalDisplayMode();
     }
-    this.systems.questSceneExport.start();
-    this.systems.webXrPresentation.setStartupMenu(this.startupOnly);
-    this.systems.webXrPresentation.start();
-  }
-
-  /** Start the selected character on the front end's existing renderer/XR session. */
-  public startGame(config: CharacterCreationConfig, options: Nh3dClientOptions): void {
-    if (!this.startupOnly || this.systems.engineState.disposed) return;
-    this.systems.engineState.characterCreationConfig = config;
-    this.systems.inputCommands.numberPadModeEnabled = this.systems.extendedCommands.resolveStartupNumberPadModeEnabled(config.initOptions);
-    this.systems.extendedCommands.useNativeExtendedCommandMenu = this.systems.extendedCommands.resolveStartupExtmenuEnabled(config.initOptions);
-    this.applyClientOptions(options);
-    this.systems.tilesetAssets.ensureTilesetRuntime(this.systems.engineState.clientOptions);
-    this.startupOnly = false;
-    setNativeInputModeFps(this.systems.engineState.playMode === "fps");
-    this.systems.webXrPresentation.setStartupMenu(false);
-    this.initUI();
-    this.systems.engineState.uiAdapter.setNumberPadModeEnabled(this.systems.inputCommands.numberPadModeEnabled);
-    void this.connectToRuntime();
-  }
-
-  public returnToStartupMenu(): void {
-    if (this.systems.engineState.disposed || this.startupOnly) return;
-    this.runtimeGeneration++;
-    this.systems.engineState.session?.dispose();
-    this.systems.engineState.session = null;
-    this.systems.gameOver.setGameOverState(false, null);
-    this.systems.extendedCommands.exitMetaCommandMode();
-    this.systems.questionMenus.hideQuestion();
-    this.systems.directionPrompts.hideDirectionQuestion();
-    this.systems.promptDialogs.hideTextInputRequest();
-    this.systems.promptDialogs.hideInventoryDialog();
-    this.systems.promptDialogs.hideInfoMenuDialog();
-    this.systems.tileContextActions.closeAnyTileContextMenu(false);
-    this.systems.inputCommands.clearRepeatableAction();
-    this.systems.inputCommands.clearRepeatDirectionCandidate();
-    this.systems.controllerGameplay.clearControllerMovePreview();
-    this.clearScene();
-    this.systems.playerStatus.resetForNewGame();
-    this.systems.playerMovement.playerPos = { x: 0, y: 0 };
-    this.systems.playerMovement.hasSeenPlayerPosition = false;
-    this.systems.engineMessages.gameMessages = [];
-    this.systems.engineState.uiAdapter.setGameMessages([]);
-    this.systems.engineState.uiAdapter.setPositionRequest(null);
-    this.systems.promptDialogs.updateConnectionStatus("Disconnected", "disconnected");
-    this.systems.promptDialogs.setLoadingVisible(false);
-    this.systems.engineState.lastFrameTimeMs = null;
-    document.exitPointerLock?.();
-    this.startupOnly = true;
-    setNativeInputModeFps(false);
-    this.systems.webXrPresentation.setStartupMenu(true);
   }
 
   private initThreeJS(): void {
@@ -233,12 +175,12 @@ class Nethack3DEngine implements Nethack3DEngineController {
     );
     window.addEventListener(
       "keydown",
-      (event) => { if (!this.startupOnly) this.systems.keyboardInput.handleKeyDown(event); },
+      (event) => this.systems.keyboardInput.handleKeyDown(event),
       eventListenerSignal,
     );
     window.addEventListener(
       "keyup",
-      (event) => { if (!this.startupOnly) this.systems.keyboardInput.handleKeyUp(event); },
+      (event) => this.systems.keyboardInput.handleKeyUp(event),
       eventListenerSignal,
     );
     window.addEventListener(
@@ -333,7 +275,6 @@ class Nethack3DEngine implements Nethack3DEngineController {
     }
 
     this.systems.engineState.playMode = resolvedPlayMode;
-    setNativeInputModeFps(!this.startupOnly && resolvedPlayMode === "fps");
     this.systems.engineState.clientOptions.fpsMode = this.systems.engineState.playMode === "fps";
     this.systems.engineState.characterCreationConfig.playMode = this.systems.engineState.playMode;
     this.systems.touchInput.clearFpsTouchGestures();
@@ -1624,11 +1565,8 @@ class Nethack3DEngine implements Nethack3DEngineController {
     if (this.systems.engineState.disposed) {
       return;
     }
-    setNativeInputModeFps(false);
     this.systems.engineState.disposed = true;
     this.systems.renderPipeline.renderer.setAnimationLoop(null);
-    this.systems.webXrPresentation.dispose();
-    this.systems.questSceneExport.dispose();
     this.systems.tileFaceTextureRotationDebug.clearRotatedGeometryCache();
     this.systems.minimap.setTerminalGutterMinimapState(false, false);
 
@@ -1766,17 +1704,11 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.applyClientOptions(options);
   }
 
-  private animate(animationTime: number = performance.now()): void {
-    const timeMs = gameFrameTime(animationTime, this.systems.renderPipeline.renderer.xr.isPresenting, performance.now());
+  private animate(timeMs: number = performance.now()): void {
     if (this.systems.engineState.disposed) {
       return;
     }
-    if (this.startupOnly) {
-      this.systems.webXrPresentation.renderStartupFrame(timeMs);
-      return;
-    }
-    this.systems.tileUpdates.flushPendingTileUpdatesForFrame();
-    if (!this.systems.webXrPresentation.active && this.systems.fpsDiagnostics.shouldSkipFrameForFpsDebugOverride(timeMs)) {
+    if (this.systems.fpsDiagnostics.shouldSkipFrameForFpsDebugOverride(timeMs)) {
       return;
     }
     const rawDeltaMs =
@@ -1784,21 +1716,14 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.engineState.lastFrameTimeMs = timeMs;
     const deltaSeconds = Math.max(0, Math.min(rawDeltaMs, 250)) / 1000;
 
-    // VR has no flat-canvas acknowledgement click. Present the normal postmortem
-    // dialogs through the existing reveal lifecycle, including when entering VR after death.
-    if (this.systems.webXrPresentation.active) this.systems.gameOver.releaseDeferredGameOverUiReveal();
-    this.systems.questSceneExport.syncPlayMode();
     this.systems.renderPipeline.syncWorldTileScale();
-    this.systems.webXrPresentation.updateCamera();
-    this.systems.webXrPresentation.updateInput(timeMs);
     this.systems.pointerLock.syncFpsPointerLockForUiState(false);
-    this.systems.controllerGameplay.updateControllerInput(deltaSeconds, !this.systems.webXrPresentation.active);
+    this.systems.controllerGameplay.updateControllerInput(deltaSeconds);
     this.systems.tilesetAssets.vultureTilesetTranslator?.updateIdlePreloading();
     this.systems.entityMovement.updateEntityMoveTransitions();
     this.systems.camera.updateCameraPanInertia(deltaSeconds);
-    // Preserve step completion and queued tile flushing before applying the XR view.
+    // Preserve step completion and queued tile flushing before later visual updates.
     this.systems.camera.updateCamera(deltaSeconds);
-    this.systems.webXrPresentation.updateCamera();
     this.systems.promptDialogs.maybeRequestPendingStartupInventoryRefresh();
     this.systems.heldWeapon.syncFpsHeldWeaponSprite(deltaSeconds);
     this.systems.entityBillboards.updateMonsterBillboardPitchLockState();
@@ -1829,13 +1754,6 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.vultureWalls.updateIronBarsWallPlaneVisibility();
     this.systems.tileUpdates.flushPendingDarkCorridorInference();
     this.systems.camera.compensateTerminalWorldSpriteAspect();
-    const xrCamera = this.systems.webXrPresentation.prepareRender();
-    if (xrCamera) {
-      this.systems.webXrPresentation.render(xrCamera);
-      return;
-    }
-    this.systems.questSceneExport.update(timeMs);
-    if (this.systems.questSceneExport.usesNativeRenderer()) return;
     const shouldCollectFpsDebugStats = this.systems.fpsDiagnostics.fpsDebugDisplayVisible;
     const renderStartedAtMs = shouldCollectFpsDebugStats
       ? performance.now()
@@ -2043,16 +1961,6 @@ class Nethack3DEngine implements Nethack3DEngineController {
 
   public closeInfoMenuDialog(): void {
     return this.systems.promptDialogs.closeInfoMenuDialog();
-  }
-
-  public activateQuestTile(x: number, y: number, secondary = false): boolean {
-    return this.systems.mouseInput.activateQuestTile(x, y, secondary);
-  }
-  public attackQuestDirection(dx: number, dy: number, hand: "left" | "right"): boolean {
-    return this.systems.mouseInput.attackQuestDirection(dx, dy, hand);
-  }
-  public runQuestDirection(direction: string): void {
-    this.systems.inputCommands.sendForcedDirectionalInput(direction);
   }
 
   public sendInput(

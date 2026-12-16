@@ -491,12 +491,6 @@ export class HeldWeapon {
     };
   }
 
-  createQuestWeaponTexture(state: FpsHeldWeaponTextureState): THREE.Texture {
-    return this.createFpsHeldWeaponFlippedTexture(
-      this.dependencies.glyphTextures.createTileTexture(state.tileIndex, 1, true, { sourceGlyph: state.sourceGlyph }),
-      this.resolveFpsHeldWeaponTileFlipState(state.tileIndex >= 0 ? state.tileIndex : null));
-  }
-
   measureTextureOpaqueAspectRatio(texture: THREE.Texture): number {
     const sourceInfo = this.dependencies.billboardShatter.resolveMonsterBillboardTextureSource(texture);
     if (!sourceInfo || typeof document === "undefined") {

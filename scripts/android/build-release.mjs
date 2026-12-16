@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findAndroidSdk, javaEnvironment } from "../quest/build-environment.mjs";
+import { findAndroidSdk, javaEnvironment } from "./build-environment.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const project = path.join(root, "android");

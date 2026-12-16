@@ -5,18 +5,17 @@ function fixture() {
   vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
   const reconcile = vi.fn(), movement = new Map<string, unknown>(), camera = {fpsStepCameraActive:false};
   const recordDiscovery=vi.fn();
-  const xr = { isPresenting: false };
   const tileBatch={beginTileBatch:vi.fn(),flushTileBatch:vi.fn(),endTileBatch:vi.fn()};
   const deps = new Proxy({camera, floorOcclusion:tileBatch,wallGeometry:tileBatch,entityMovement:{activeEntityMoveTransitions:movement}, darkCorridorInference:{invalidateInferredWallVisuals:vi.fn(),requestInferredDarkCorridorWallReconcile:reconcile,recordNewlyDiscoveredDarkCorridorTileForCurrentInput:recordDiscovery}, worldClassification:{seedTerrainCacheFromSupersededPendingUpdate:vi.fn()}, minimap:{flushPendingMinimapTileUpdates:vi.fn()}, vultureWalls:{flushPendingVultureWallMaterialRefreshes:vi.fn(),collectPendingVultureRoomDecorReconcileKeys:vi.fn(),flushPendingVultureRoomDecorReconcile:vi.fn()},runtimeEntityTracking:{finalizePendingRuntimeMonsterVacatedTracking:vi.fn()}}, { get:(o,k)=>Reflect.get(o,k)??new Proxy({}, {get:()=>vi.fn()}) });
   Object.assign(deps, {
-    renderPipeline: { renderer: { xr } },
+    renderPipeline: { renderer: {} },
     entityBillboards: { monsterBillboards: new Map() },
     tileRendering: { tileMap: new Map() },
     worldClassification: { seedTerrainCacheFromSupersededPendingUpdate: vi.fn(), classifyTilePayload: (tile: { kind?: string }) => ({ materialKind: tile.kind ?? "floor" }) },
   });
   const updates = new TileUpdates(deps as unknown as TileUpdatesDependencies);
   updates.processPendingTileUpdate = vi.fn();
-  return {updates,reconcile,movement,camera,recordDiscovery,tileBatch,xr,deps};
+  return {updates,reconcile,movement,camera,recordDiscovery,tileBatch,deps};
 }
 
 it("keeps actor and feature removal immediate even when replaced by distant terrain", () => {
@@ -45,61 +44,23 @@ it("reads current cached glyph flags after a queued refresh and skips cleared ce
   expect(updateTile).toHaveBeenCalledExactlyOnceWith(1,2,42,".",7,{runtimeTileIndex:12,runtimeGlyphFlags:8});
 });
 
-it("does not spend a document RAF budget after XR takes ownership of queued work", () => {
-  const {updates,xr}=fixture(); const callbacks: FrameRequestCallback[]=[];
-  vi.stubGlobal("requestAnimationFrame",(callback: FrameRequestCallback)=>{callbacks.push(callback);return callbacks.length;});
-  updates.enqueueTileUpdate({x:1,y:2,glyph:1});
-  xr.isPresenting=true; callbacks[0](0);
-  expect(updates.processPendingTileUpdate).not.toHaveBeenCalled();
-  updates.flushPendingTileUpdatesForFrame();
-  callbacks[0](0);
-  expect(updates.processPendingTileUpdate).toHaveBeenCalledOnce();
-});
-
-it("renders existing XR terrain while distant changes wait for the frame budget", () => {
-  const {updates,xr}=fixture(); xr.isPresenting=true;
-  updates.tileStateCache.set("30,10", "previously rendered");
-  const near={x:5,y:5,glyph:1}, distant={x:30,y:10,glyph:2}, actor={x:31,y:10,glyph:3,monsterId:42};
-  for(const tile of [near,distant,actor])updates.enqueueTileUpdate(tile);
-  updates.flushPendingTileUpdatesForPlayerPositionReconcile(4,5,5,5);
-  expect(vi.mocked(updates.processPendingTileUpdate).mock.calls.map(call=>call[0])).toEqual([near,actor]);
-  expect(updates.pendingTileFlushQueue).toEqual([distant]);
-  expect(requestAnimationFrame).not.toHaveBeenCalled();
-  updates.flushPendingTileUpdatesForFrame();
-  expect(updates.processPendingTileUpdate).toHaveBeenLastCalledWith(distant);
-});
-
-it("counts neighbor rebuilds against the XR budget and resumes document RAF on exit", () => {
-  const {updates,xr,tileBatch}=fixture(); xr.isPresenting=true;
-  let now=0; vi.stubGlobal("performance", {now:()=>now});
-  tileBatch.flushTileBatch.mockImplementation(()=>{now+=1;});
-  for(let x=0;x<100;x++)updates.enqueueTileUpdate({x,y:10,glyph:1});
-  updates.flushPendingTileUpdatesForFrame();
-  expect(updates.processPendingTileUpdate).toHaveBeenCalledTimes(4);
-  expect(updates.tileFlushScheduled).toBe(true);
-  expect(requestAnimationFrame).not.toHaveBeenCalled();
-  xr.isPresenting=false;
-  updates.flushPendingTileUpdatesForFrame();
-  expect(requestAnimationFrame).toHaveBeenCalledOnce();
-});
-
 it("coalesces newer arrivals into an unfinished batch before rebuilding visuals", () => {
-  const {updates,xr}=fixture(); xr.isPresenting=true;
+  const {updates}=fixture();
   updates.pendingTileFlushQueue=[{x:30,y:10,glyph:1}];
   updates.enqueueTileUpdate({x:30,y:10,glyph:2});
-  updates.flushPendingTileUpdatesForFrame();
+  updates.flushPendingTileUpdates();
   expect(updates.processPendingTileUpdate).toHaveBeenCalledExactlyOnceWith({x:30,y:10,glyph:2});
 });
 
-it.each([false,true])("paces a full cached level refresh (XR=%s)", presenting => {
-  const {updates,xr}=fixture(); xr.isPresenting=presenting;
+it("paces a full cached level refresh", () => {
+  const {updates}=fixture();
   vi.stubGlobal("performance",{now:()=>0});
   for(let x=0;x<100;x++)updates.tileStateCache.set(`${x},10`,"old");
   const refresh=vi.spyOn(updates as any,"refreshQueuedTileVisual").mockImplementation(()=>{});
   updates.refreshTilesFromStateCache();
   expect(refresh).not.toHaveBeenCalled();
   updates.flushPendingTileUpdates();
-  const count=presenting?12:updates.tileFlushMaxPerFrame;
+  const count=updates.tileFlushMaxPerFrame;
   expect(refresh).toHaveBeenCalledTimes(count);
   expect(updates.pendingTileVisualRefreshKeys.size).toBe(100-count);
   expect(updates.tileFlushScheduled).toBe(true);

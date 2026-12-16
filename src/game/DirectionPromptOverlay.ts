@@ -14,7 +14,7 @@ export type DirectionPromptOverlayButtonId =
   | "up"
   | "down";
 
-/** Current map-grid anchor for XR rays that hit a tile rather than an arrow. */
+/** Current map-grid anchor for rays that hit a tile rather than an arrow. */
 export const directionPromptOverlayPlayerTileUserData = {
   x: "nh3dDirectionPromptPlayerTileX",
   y: "nh3dDirectionPromptPlayerTileY",

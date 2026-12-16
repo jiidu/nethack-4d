@@ -631,11 +631,7 @@ export class EntityBillboards {
 
     this.disposeMonsterBillboardFlatProxyMesh(sprite);
 
-    const xrFarLook = this.dependencies.renderPipeline.renderer?.xr.isPresenting === true &&
-      (this.dependencies.positionSelection.isFpsFarLookViewActive() || this.dependencies.camera.fpsPositionCursorReturnActive);
-    if (!this.dependencies.movementInput.isFpsMode() || xrFarLook) {
-      // The XR sprite shader faces the virtual camera origin during the pullback
-      // and return. A standing FPS proxy would bypass that shader entirely.
+    if (!this.dependencies.movementInput.isFpsMode()) {
       this.disposeMonsterBillboardPitchLockedProxyMesh(sprite);
       sprite.visible = true;
       return;
@@ -660,7 +656,6 @@ export class EntityBillboards {
       this.dependencies.playerMovement.hasSeenPlayerPosition &&
       tileX === this.dependencies.playerMovement.playerPos.x &&
       tileY === this.dependencies.playerMovement.playerPos.y;
-    const inVr = this.dependencies.renderPipeline.renderer?.xr.isPresenting === true;
     const usePlayerCentricFacing = this.dependencies.movementInput.isFpsMode() &&
       this.dependencies.playerMovement.hasSeenPlayerPosition &&
       !this.dependencies.positionSelection.isFpsFarLookViewActive();
@@ -711,8 +706,7 @@ export class EntityBillboards {
         0,
       );
       if (this.fpsPitchLockedBillboardForward.lengthSq() < 1e-8) {
-        if (inVr) this.fpsPitchLockedBillboardForward.set(0, -1, 0);
-        else this.dependencies.camera.camera.getWorldDirection(this.fpsPitchLockedBillboardForward);
+        this.dependencies.camera.camera.getWorldDirection(this.fpsPitchLockedBillboardForward);
         this.fpsPitchLockedBillboardForward.z = 0;
       }
     }

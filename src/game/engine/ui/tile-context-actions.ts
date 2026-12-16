@@ -177,8 +177,8 @@ export class TileContextActions {
   fpsCrosshairContextSignature: string = "";
 
   /**
-   * A native immersive ray supplies its own target. Keep its coordinates while
-   * the menu is open so head movement cannot retarget probes or actions.
+   * An explicitly supplied target. Keep its coordinates while the menu is open
+   * so camera movement cannot retarget probes or actions.
    */
   fpsCrosshairContextTarget: { x: number; y: number } | null = null;
 

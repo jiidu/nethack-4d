@@ -17,8 +17,6 @@ import { TileFaceTextureRotationDebug } from "./diagnostics/tile-face-texture-ro
 import { VultureProjectionDebug } from "./diagnostics/vulture-projection-debug";
 import { Lighting } from "./rendering/lighting";
 import { RenderPipeline } from "./rendering/render-pipeline";
-import { WebXrPresentation } from "./rendering/webxr-presentation";
-import { QuestSceneExport } from "./rendering/quest-scene-export-system";
 import { BloodGround } from "./effects/blood-ground";
 import { TilesetAssets } from "./rendering/tileset-assets";
 import { VultureProjection } from "./rendering/vulture-projection";
@@ -79,8 +77,6 @@ export interface EngineSystems {
   readonly vultureProjectionDebug: VultureProjectionDebug;
   readonly lighting: Lighting;
   readonly renderPipeline: RenderPipeline;
-  readonly questSceneExport: QuestSceneExport;
-  readonly webXrPresentation: WebXrPresentation;
   readonly bloodGround: BloodGround;
   readonly tilesetAssets: TilesetAssets;
   readonly vultureProjection: VultureProjection;
@@ -874,32 +870,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get renderPipeline() { return renderPipeline; },
     get tileRendering() { return tileRendering; },
   });
-  const webXrPresentation = new WebXrPresentation({
-    coordinator,
-    get aimHighlights() { return aimHighlights; },
-    get entityBillboards() { return entityBillboards; },
-    get positionSelection() { return positionSelection; },
-    get movementInput() { return movementInput; },
-    get camera() { return camera; },
-    get engineState() { return engineState; },
-    get playerMovement() { return playerMovement; },
-    get renderPipeline() { return renderPipeline; },
-    get heldWeapon() { return heldWeapon; },
-    get tileRendering() { return tileRendering; },
-    get glyphTextures() { return glyphTextures; },
-  });
-  const questSceneExport = new QuestSceneExport({
-    coordinator,
-    get camera() { return camera; },
-    get engineState() { return engineState; },
-    get lighting() { return lighting; },
-    get playerMovement() { return playerMovement; },
-    get renderPipeline() { return renderPipeline; },
-    get terminalRendering() { return terminalRendering; },
-  });
   return {
-    questSceneExport,
-    webXrPresentation,
     levelTerrainCache,
     darkCorridorInference,
     minimap,

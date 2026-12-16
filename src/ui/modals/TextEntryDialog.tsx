@@ -83,7 +83,7 @@ function TextEntryContents({ prompt, value, onChange, onSubmit, onCancel,
   </>;
 }
 
-/** Shared modal for runtime getlin and single-symbol prompts, in flat and VR UI. */
+/** Shared modal for runtime getlin and single-symbol prompts. */
 export function TextEntryDialog(props: TextEntryDialogProps) {
   return <AnimatedDialog
     open={props.open}

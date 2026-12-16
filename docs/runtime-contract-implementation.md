@@ -1,6 +1,6 @@
 # Runtime contract performance implementation
 
-Execution started from `d8fd25f` on `vr-v2`. The supplied proposal was saved first, unchanged, in [runtime-protocol-plan.md](runtime-protocol-plan.md).
+Execution started from `d8fd25f`. The supplied proposal was saved first, unchanged, in [runtime-protocol-plan.md](runtime-protocol-plan.md).
 
 ## Work plan
 
@@ -71,7 +71,7 @@ The rebuilds intentionally changed tracked generated outputs in the NetHack pack
 - NetHack 3.6.7, NetHack 5.0 and SLASH’EM rebuilt successfully. The SLASH’EM build also passed its deterministic wasm32 level-artifact validator.
 - All three staged JavaScript files pass `node --check`; all three staged WASM files pass `WebAssembly.compile`.
 - Read-only WSL audit across NetHack 3.6.7, NetHack 5.0 and SLASH’EM before the native edits; patch applicability checks passed for all three before application.
-- The in-app browser connection and Quest remote tab were unavailable for the final running-client smoke. No browser fallback or APK installation was performed.
+- The in-app browser connection was unavailable for the final running-client smoke. No browser fallback or APK installation was performed.
 
 | Staged artifact | SHA-256 |
 | --- | --- |

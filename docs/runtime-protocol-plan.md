@@ -1,6 +1,6 @@
 # Runtime communication: staged contract proposal
 
-Status: proposal only, not a plan we've chose to action or committed to code yet. Inspected on `vr-v2` at `3eb7c47186d5f2f6690ef78c10ff02ceac0e0018`. No runtime, imported game, or generated WASM changes accompany this document.
+Status: proposal only, not a plan we've chose to action or committed to code yet. Inspected at `3eb7c47186d5f2f6690ef78c10ff02ceac0e0018`. No runtime, imported game, or generated WASM changes accompany this document.
 
 ## Recommendation
 
@@ -141,7 +141,7 @@ Feature detection is a compatibility mechanism, not permission to deliver differ
 
 Compare old versus new behavior **within each game**. The games need to obey the same communication guarantees; they do not need to generate identical worlds or combat outcomes to one another.
 
-Required scenarios include rapid typeahead; runs/travel interrupted by a prompt; direction, far-look, menu and text cancellation; partial pickup/drop/eat and boulder pushes; blindness, hallucination and remembered terrain; entity swaps, teleport/death and blood effects; branch/level changes; redraw and reconnect; save/restore and game-over dialogs; and chunked map bursts while visuals are still animating. Repeat in relevant tiles, FPS, terminal and VR modes, including Android/Quest.
+Required scenarios include rapid typeahead; runs/travel interrupted by a prompt; direction, far-look, menu and text cancellation; partial pickup/drop/eat and boulder pushes; blindness, hallucination and remembered terrain; entity swaps, teleport/death and blood effects; branch/level changes; redraw and reconnect; save/restore and game-over dialogs; and chunked map bursts while visuals are still animating. Repeat in relevant tiles, FPS and terminal modes, including Android.
 
 Measure callbacks, WASM helper crossings, worker messages/bytes, refreshes per action, duplicate tile rebuilds, main-thread work and input latency. Fewer messages alone is not a performance result if they arrive late or move more work into one long frame.
 
