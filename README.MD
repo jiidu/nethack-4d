@@ -10,7 +10,7 @@ The aim is to bring NetHack's exciting world and story into a faster, more appro
 
 ## Project Status
 
-This is an early work in progress. The game currently plays like NetHack 3D, the project it is built on: it is still turn-based and uses a grid.
+This is an early work in progress. The game is still turn-based and uses a grid.
 
 - [ ] Real-time play on the existing grid
 - [ ] Continuous time in the game engine
@@ -18,7 +18,7 @@ This is an early work in progress. The game currently plays like NetHack 3D, the
 
 ## Supported Platforms
 
-Desktop computers (Linux, Windows and macOS) are the priority during development. Other platforms inherited from NetHack 3D, such as Android and mobile browsers, may still work but are not actively tested.
+Desktop computers (Linux, Windows and macOS) are the priority during development. Other platforms, such as Android and mobile browsers, may still work but are not actively tested.
 
 ## About NetHack
 
@@ -42,118 +42,7 @@ NetHack 4D runs the real NetHack game: the start menu offers NetHack 3.6.7 and S
 
 ## Credits and Origins
 
-NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4, which provides the 3D client, interface and engine integration. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
-
-The rest of this README comes from NetHack 3D and describes the features this project inherits. Its download links and release notes refer to NetHack 3D.
-
----
-
-## About NetHack 3D
-
-Classic NetHack, presented as an interactive 3D dungeon. Play from above, step inside in first person, or use an authentic terminal view. The original NetHack game rules and depth are preserved.
-
-**[Play NetHack 3D in your browser](https://jamesiv4.github.io/nethack-3d/) · [Download NetHack 3D](https://github.com/JamesIV4/nethack-3d/releases/latest)**
-
-[Ways to play](#ways-to-play) · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally)
-
-[Privacy Policy](https://jamesiv4.github.io/nethack-3d/privacy.html)
-
-## New in 1.6.0
-
-Up to **40% better GPU performance**, customizable hotbars, and two new tilesets headline this release. DuskHack and Geoduck join the built-in artwork, and NetHack 5 players can start without possessions in **Pauper Mode**. Greatly improved communcation between the internal NetHack builds and the 3D client, allowing for smoother, more responsive gameplay. Sounds now preload during loading, alongside improvements to inventory prompts, terrain updates, and Vulture rendering.
-
-## Get the Game
-
-### Windows, macOS and Android
-
-Choose your platform's package from the [Releases page](https://github.com/JamesIV4/nethack-3d/releases/latest). Windows builds include an x64 installer and portable app; the legacy 32-bit portable package is no longer produced.
-
-Note: The macOS desktop build is packaged as an unsigned DMG from GitHub Actions.
-On first launch, macOS may ask you to right-click the app and choose `Open`.
-
-### iPhone and iPad
-
-On iPhone/iPad, open the play link in Safari, tap the Share button, then tap `Add to Home Screen`.
-Launch it from your Home Screen for a web app fullscreen experience.
-
-### Steam Deck (SteamOS) / Linux AppImage
-
-1. [Download the latest Linux release](https://github.com/JamesIV4/nethack-3d/releases/latest) from the Releases page in Desktop mode.
-2. Add the AppImage directly to Steam using "Add Non-Steam Game to My Library".
-3. Keep Steam compatibility/proton disabled for this native Linux launch path.
-4. Linux launch option notes:
-   - `--windowed`: launch in a normal framed window instead of fullscreen.
-   - `--borderless`: launch in a frameless non-fullscreen window that covers the display without using native fullscreen mode.
-5. Recommended Steam Input profile tweak: Set left trackpad to Left Joystick, and trackpad click to the A button. Movement and common actions are very simple this way!
-
-## Ways to Play
-
-| View                  | Experience                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Overhead 3D           | Survey the dungeon, pan and rotate the camera, and zoom from individual tiles to a whole-level overview.        |
-| First person          | Explore from inside the dungeon with mouse, touch, or controller input.                                         |
-| Terminal              | Play in a crisp, zoomable grid with the active game's native characters, colors, symbol sets, and highlighting. |
-
-### Graphics to Suit Your Game
-
-Use graphical tiles, 3D ASCII, or Vulture artwork in the overhead and first-person 3D views. Vulture brings its isometric artwork into a full 3D scene; ASCII offers NetHack 3D, Classic, and Terminal color schemes. Terminal mode has its own message-log gutter.
-
-## Features
-
-### Authentic NetHack, Your Choice of Variant
-
-Choose **NetHack 5.0**, **NetHack 3.6.7**, or **Slash'Em**, with separate saves for each. Create a character or roll a random hero, save your character preferences, and resume long-running adventures. Configure startup options such as autopickup, pet names, and native highlighting, plus variant-specific choices including Explore Mode and NetHack 5's tutorial and Pauper Mode.
-
-### Controls That Fit Your Setup
-
-- **Keyboard and mouse:** classic commands, extended-command autocomplete, clickable dungeon targets, and inventory context actions.
-- **Controller:** radial action menus and movement confirmation for careful navigation from the couch.
-- **Touch:** tap/swipe movement, quick actions, a mobile message log, and first-person look/run gestures.
-- **Custom hotbars:** independently configure desktop, mobile, and Menu / Actions layouts in **Options → Hotbar**. Search commands, add or remove buttons, reorder them, or restore defaults. Layouts save immediately.
-
-### Artwork and Custom Tilesets
-
-Built-in choices include **Vulture, Absurdly Evil, DawnHack, DuskHack, Geoduck, NetHack Modern, Nevanda, PixelHack, RZTiles, and Vanilla NetHack Tiles**.
-
-Import and manage your own tilesets with built-in background removal. Rectangular tiles keep their proportions, including Geoduck's automatically detected 15×25 artwork. Set a custom tile height during import, or turn off **Match blocks to tile aspect ratio** in Display options to retain square dungeon cells.
-
-### Information at a Glance
-
-Track health, power, attributes, armor, gold, hunger, experience, time, and dungeon location in the HUD. A scalable minimap offers alternate color schemes and drag-to-center navigation. Live messages, inventory categories, keyboard hints, item quantities, and multi-pickup selection make common tasks accessible without memorizing every command.
-
-Native pet, item-pile, and standout highlighting are supported, including overhead heart markers for pets. Optional floating damage, healing, stat, and experience indicators provide immediate feedback.
-
-### Sound, Lighting and Combat Effects
-
-Dynamic lighting surrounds the player, while defeated monsters can shatter into pieces with blood mist and ground splatter. Customize the effects and movement animation to your taste. Sound effects accompany exploration and combat, and you can create and edit your own sound packs directly in the game.
-
-## Gameplay Video
-
-[![NetHack 3D](https://img.youtube.com/vi/LNk3G-lV77k/0.jpg)](https://www.youtube.com/watch?v=LNk3G-lV77k)
-
-## Screenshots
-
-<table>
-  <tr>
-    <th>Combat in the Gnomish Mines</th>
-    <th>Shatter monsters into pieces!</th>
-  </tr>
-  <tr>
-    <td><a href="docs/screenshots/combat-gnomish-mines.png"><img src="docs/screenshots/combat-gnomish-mines.png" alt="Combat in the Gnomish Mines"></a></td>
-    <td><a href="docs/screenshots/combat-effects.png"><img src="docs/screenshots/combat-effects.png" alt="Shatter monsters into pieces!"></a></td>
-  </tr>
-  <tr>
-    <th>Multiple tile sets</th>
-    <th>Beautiful UI</th>
-  </tr>
-  <tr>
-    <td><a href="docs/screenshots/tile-sets.png"><img src="docs/screenshots/tile-sets.png" alt="Multiple tile sets"></a></td>
-    <td><a href="docs/screenshots/inventory-panel.png"><img src="docs/screenshots/inventory-panel.png" alt="Beautiful UI"></a></td>
-  </tr>
-  <tr>
-    <td colspan="2"><a href="docs/screenshots/terminal-mode.png"><img src="docs/screenshots/terminal-mode.png" alt="Terminal mode"></a></td>
-  </tr>
-</table>
+NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
 
 ## Run Locally
 
