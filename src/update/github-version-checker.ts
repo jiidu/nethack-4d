@@ -1,7 +1,9 @@
 import type { Nh3dVersionCheckResult, Nh3dVersionTag } from "./types";
 
-const githubRepoOwner = "JamesIV4";
-const githubRepoName = "nethack-3d";
+// NetHack 4D publishes its own releases; the upstream NetHack 3D versions
+// (1.x) would always look newer than 0.x and trigger false update prompts.
+const githubRepoOwner = "jiidu";
+const githubRepoName = "nethack-4d";
 const githubRepoUrl = `https://github.com/${githubRepoOwner}/${githubRepoName}`;
 const githubReleasesApiUrl = `https://api.github.com/repos/${githubRepoOwner}/${githubRepoName}/releases?per_page=100`;
 const versionCheckTimeoutMs = 20000;

@@ -37,6 +37,13 @@ const dictionaries: Record<SupportedLocale, TranslationDictionary> = {
 
 const localeStorageKey = "nh3d-locale";
 
+/**
+ * NetHack 4D runs in English only for now: the system language, a stored
+ * choice and the saved client option are all ignored. The other dictionaries
+ * stay in the tree so translations can be re-enabled by flipping this flag.
+ */
+const englishOnly = true;
+
 const localeLabels: Record<SupportedLocale, string> = {
   de: "Deutsch",
   en: "English",
@@ -127,6 +134,9 @@ function readStoredLocale(): SupportedLocale | null {
 }
 
 export function resolveSystemLocale(): SupportedLocale {
+  if (englishOnly) {
+    return "en";
+  }
   const preferredLocaleCandidates =
     typeof navigator === "undefined"
       ? []
@@ -143,6 +153,9 @@ export function resolveSystemLocale(): SupportedLocale {
 }
 
 function resolveInitialLocale(): SupportedLocale {
+  if (englishOnly) {
+    return "en";
+  }
   return readStoredLocale() ?? resolveSystemLocale();
 }
 
@@ -153,7 +166,7 @@ export function getCurrentLocale(): SupportedLocale {
 }
 
 export function setCurrentLocale(locale: SupportedLocale): SupportedLocale {
-  currentLocale = resolveSupportedLocale(locale) ?? "en";
+  currentLocale = englishOnly ? "en" : (resolveSupportedLocale(locale) ?? "en");
   if (
     typeof window !== "undefined" &&
     typeof window.localStorage !== "undefined"
@@ -177,7 +190,8 @@ export function getSupportedLocaleOptions(): Array<{
   value: SupportedLocale;
   label: string;
 }> {
-  return supportedLocales.map((locale) => ({
+  const visibleLocales: SupportedLocale[] = englishOnly ? ["en"] : supportedLocales;
+  return visibleLocales.map((locale) => ({
     value: locale,
     label: localeLabels[locale],
   }));

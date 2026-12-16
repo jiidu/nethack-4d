@@ -1542,6 +1542,25 @@ canvas {
   }
 }
 
+.nh3d-build-version-label {
+  position: fixed;
+  left: var(--nh3d-modal-safe-left-inset);
+  bottom: var(--nh3d-modal-safe-bottom-inset);
+  z-index: 1998;
+  font-family: var(--nh3d-ui-font-family, "Courier New", monospace);
+  font-size: nh3d-scale-font(11px);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: rgba(214, 239, 255, 0.6);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.85);
+  user-select: none;
+  pointer-events: none;
+
+  @media (pointer: coarse) {
+    font-size: nh3d-scale-font(10px);
+  }
+}
+
 .nh3d-startup-build-label-toast {
   position: fixed;
   left: var(--nh3d-modal-safe-left-inset);
