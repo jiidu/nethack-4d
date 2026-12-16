@@ -15,9 +15,9 @@ function fixture() {
   const sendMouseInput = vi.fn();
   const dependencies = {
     aimHighlights: {},
-    camera: { getFpsAimDirectionFromCamera: vi.fn(() => ({ dx: 1, dy: 0 })) },
+    camera: { getFpsAimDirectionFromCamera: vi.fn(() => ({ dx: 1, dy: 0, input: "l" })) },
     controllerGameplay: {},
-    darkCorridorInference: { getKnownTerrainSnapshotForInferenceAtKey: vi.fn(() => null) },
+    darkCorridorInference: { getKnownTerrainSnapshotForInferenceAtKey: vi.fn(() => null), isPetKnownAtKeyForDarkCorridorInference: vi.fn(() => false) },
     directionPrompts: { isInDirectionQuestion: false },
     engineMessages: { logClickLookTileDebug: vi.fn() },
     engineState: { session: {}, uiAdapter: { setFpsCrosshairContext } },
@@ -26,7 +26,9 @@ function fixture() {
     inputCommands: {
       clearAutomaticGlancePendingState: vi.fn(),
       contextualGlanceProbePrefix: "__CTX_GLANCE_PROBE__",
+      executeExtendedCommand: vi.fn(),
       executeQuickAction: vi.fn(),
+      sendFightDirectionalInput: vi.fn(),
       sendInput,
       sendInputSequence: vi.fn(),
       sendMouseInput,
@@ -43,6 +45,7 @@ function fixture() {
     },
     positionSelection: { isFpsFarLookViewActive: vi.fn(() => false), positionInputModeActive: false },
     promptDialogs: {
+      currentInventory: [] as { text: string }[],
       isAnyModalVisible: vi.fn(() => false),
       isInfoDialogOpen: vi.fn(() => false),
       isInventoryDialogOpen: vi.fn(() => false),
@@ -101,5 +104,29 @@ describe("FPS context target", () => {
 
     expect(f.dependencies.pointerTargeting.getTileUnderFpsCrosshair).toHaveBeenCalledOnce();
     expect(f.context.activeContextActionTile).toEqual({ x: 9, y: 9 });
+  });
+});
+
+describe("FPS left-click attack", () => {
+  it("attacks an adjacent monster but never a pet", () => {
+    const f = fixture();
+    expect(f.context.tryRunFpsMeleePrimaryClickAction()).toBe(false);
+    f.dependencies.entityBillboards.monsterBillboards.set("5,6", new THREE.Sprite());
+    expect(f.context.tryRunFpsMeleePrimaryClickAction()).toBe(true);
+    expect(f.sendInput).toHaveBeenCalledExactlyOnceWith("l");
+    vi.mocked(f.dependencies.darkCorridorInference.isPetKnownAtKeyForDarkCorridorInference).mockReturnValue(true);
+    expect(f.context.tryRunFpsMeleePrimaryClickAction()).toBe(true);
+    expect(f.sendInput).toHaveBeenCalledOnce();
+  });
+
+  it("fires at a distant monster only when ammunition is readied", () => {
+    const f = fixture();
+    f.dependencies.entityBillboards.monsterBillboards.set("9,9", new THREE.Sprite());
+    f.context.runFpsAttackPrimaryClickAction();
+    expect(f.dependencies.inputCommands.executeExtendedCommand).not.toHaveBeenCalled();
+    expect(f.dependencies.inputCommands.sendFightDirectionalInput).toHaveBeenCalledOnce();
+    f.dependencies.promptDialogs.currentInventory.push({ text: "12 +0 daggers (in quiver)" });
+    f.context.runFpsAttackPrimaryClickAction();
+    expect(f.dependencies.inputCommands.executeExtendedCommand).toHaveBeenCalledExactlyOnceWith("fire", true, true);
   });
 });

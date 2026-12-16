@@ -4,7 +4,7 @@ export const ru = {
     locale: "ru-RU",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "Подтвердить",
     cancel: "Отмена",
     close: "Закрыть",
@@ -553,7 +553,7 @@ export const ru = {
       title: "Сохранения",
       description: "Импорт и экспорт сохранений для выбранной версии игры.",
       importLabel: "Импорт сохранения",
-      importDescription: "Выберите резервную копию NetHack 3D (.nh3dsave) для этой версии игры. Импорт применяется сразу.",
+      importDescription: "Выберите резервную копию NetHack 4D (.nh3dsave) для этой версии игры. Импорт применяется сразу.",
       exportLabel: "Экспорт сохранения",
       exportDescription: "Скачайте резервную копию ручного или автоматического сохранения вместе с настройками персонажа.",
       activeGame: "Сохраните игру и выйдите, затем откройте настройки в стартовом меню для импорта или экспорта сохранений.",
@@ -750,9 +750,9 @@ export const ru = {
             "Поворачивать клавиши движения и направления свайпов в зависимости от угла камеры по оси Y.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c WASD-\u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0441 \u043a\u043b\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u044b \u0432 FPS",
+          label: "Включить движение WASD с клавиатуры",
           description:
-            "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c W/A/S/D \u0434\u043b\u044f \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u044f \u043e\u0442 \u043f\u0435\u0440\u0432\u043e\u0433\u043e \u043b\u0438\u0446\u0430. \u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u044d\u0442\u0438 \u043a\u043b\u0430\u0432\u0438\u0448\u0438 \u0440\u0430\u0431\u043e\u0442\u0430\u043b\u0438 \u043a\u0430\u043a \u043e\u0431\u044b\u0447\u043d\u044b\u0435 \u043a\u043e\u043c\u0430\u043d\u0434\u044b NetHack.",
+            "Используйте W/A/S/D для движения. Отключите, чтобы эти клавиши работали как обычные команды NetHack.",
         },
         controllerFpsMoveRepeatMs: {
           label: "Повтор движения левым стиком в FPS",
@@ -807,9 +807,9 @@ export const ru = {
           description:
             "Цветовая схема для отображения ASCII-глифов. " +
             "Классический режим использует родные цвета NetHack с тёмным фоном и обратной подсветкой питомцев. " +
-            "NetHack 3D использует исходный неизменённый рендеринг.",
+            "NetHack 4D использует исходный неизменённый рендеринг.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
             classic: "Классический",
           },
@@ -951,9 +951,9 @@ export const ru = {
         },
         minimapColorMode: {
           label: "Цвета миникарты",
-          description: "Выберите семантическую палитру NetHack 3D или цвета терминала NetHack.",
+          description: "Выберите семантическую палитру NetHack 4D или цвета терминала NetHack.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Терминал",
           },
         },
@@ -1320,7 +1320,7 @@ export const ru = {
       },
       startup: {
         chooseVariant: "Выберите вариант NetHack:",
-        options: "Параметры NetHack 3D",
+        options: "Параметры NetHack 4D",
         quitGame: "Выйти из игры",
         chooseSetup: "Выберите настройку персонажа:",
         randomCharacter: "Случайный персонаж",
@@ -1337,8 +1337,8 @@ export const ru = {
         startGame: "Начать игру",
       },
       clientOptions: {
-        closeLabel: "Закрыть параметры NetHack 3D",
-        title: "Параметры клиента NetHack 3D",
+        closeLabel: "Закрыть параметры NetHack 4D",
+        title: "Параметры клиента NetHack 4D",
         categoriesLabel: "Категории настроек",
         updates: {
           checkOnLaunchLabel: "Показывать уведомления о релизах GitHub при запуске",
@@ -1381,7 +1381,7 @@ export const ru = {
             `Ожидание ввода для ${label} (слот ${slot}). Нажмите ESC для отмены.`,
         },
         resetPrompt:
-          "Сбросить параметры NetHack 3D к значениям по умолчанию? Пользовательские тайлсеты будут сохранены.",
+          "Сбросить параметры NetHack 4D к значениям по умолчанию? Пользовательские тайлсеты будут сохранены.",
       },
       tilesetManager: {
         closeLabel: "Закрыть менеджер тайлсетов",

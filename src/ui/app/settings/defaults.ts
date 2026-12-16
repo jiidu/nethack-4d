@@ -3,6 +3,7 @@ import type {
 } from "../../../game/ui-types";
 import {
   defaultNh3dClientOptions,
+  nh3dControlsRevision,
   normalizeNh3dClientOptions
 } from "../../../game/ui-types";
 
@@ -36,6 +37,10 @@ export function resolveInitialClientOptionsFromPersisted(
   const hydrated = normalizeNh3dClientOptions({
     ...deviceDefaults,
     ...persisted,
+    // Settings saved before first person became the default switch over once.
+    ...(persisted.controlsRevision === nh3dControlsRevision
+      ? {}
+      : { fpsMode: deviceDefaults.fpsMode }),
   });
   hydrated.controllerEnabled = false;
   return hydrated;

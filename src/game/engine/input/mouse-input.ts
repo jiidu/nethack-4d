@@ -97,8 +97,7 @@ export interface MouseInputDependencies {
   >;
   readonly movementInput: Pick<
     MovementInput,
-    "fireInCurrentAimDirection"
-    | "getFpsDirectionQuestionInputFromAim"
+    "getFpsDirectionQuestionInputFromAim"
     | "isFpsFireSuppressed"
     | "isFpsMode"
     | "lastMovementInputAtMs"
@@ -154,7 +153,9 @@ export interface MouseInputDependencies {
     | "openFpsCrosshairContextMenu"
     | "openNormalTileContextMenuAtTarget"
     | "shouldConsumeSuppressedMapPrimaryPointerEvent"
+    | "runFpsAttackPrimaryClickAction"
     | "tryRunFpsDoorPrimaryClickAction"
+    | "tryRunFpsMeleePrimaryClickAction"
     | "tryRunFpsSelfTilePrimaryClickAction"
     | "updateVultureMouseHoverHighlightFromMouseEvent"
   >;
@@ -192,7 +193,10 @@ export class MouseInput {
       return;
     }
     if (this.dependencies.movementInput.isFpsMode()) {
-      event.preventDefault();
+      // Menus and dialogs keep their own wheel scrolling.
+      if (event.target === this.dependencies.renderPipeline.renderer.domElement) {
+        event.preventDefault();
+      }
       return;
     }
 
@@ -484,10 +488,13 @@ export class MouseInput {
       if (this.dependencies.tileContextActions.tryRunFpsSelfTilePrimaryClickAction()) {
         return;
       }
+      if (this.dependencies.tileContextActions.tryRunFpsMeleePrimaryClickAction()) {
+        return;
+      }
       if (this.dependencies.tileContextActions.tryRunFpsDoorPrimaryClickAction()) {
         return;
       }
-      this.dependencies.movementInput.fireInCurrentAimDirection();
+      this.dependencies.tileContextActions.runFpsAttackPrimaryClickAction();
       return;
     }
 

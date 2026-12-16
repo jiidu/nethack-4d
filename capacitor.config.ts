@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.nethack3d.app",
-  appName: "NetHack 3D",
+  appName: "NetHack 4D",
   webDir: "dist",
   bundledWebRuntime: false,
   appVersion: "0.9.1",

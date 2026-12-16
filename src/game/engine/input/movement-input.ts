@@ -421,6 +421,32 @@ export class MovementInput {
     return output;
   }
 
+  /** WASD walks in the overhead views too; terminal mode keeps NetHack's own keys. */
+  tryResolveOverheadWasdMovementInput(event: KeyboardEvent): string | null {
+    if (
+      this.isFpsMode() ||
+      this.dependencies.terminalRendering.isTerminalDisplayMode() ||
+      !this.isFpsWasdKeyboardMovementEnabled() ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return null;
+    }
+    let dx = 0;
+    let dy = 0;
+    switch (event.key.toLowerCase()) {
+      case "w": dy = -1; break;
+      case "s": dy = 1; break;
+      case "a": dx = -1; break;
+      case "d": dx = 1; break;
+      default: return null;
+    }
+    return this.isCameraRelativeMovementEnabled()
+      ? this.resolveCameraRelativeDirectionInputFromLocalDelta(dx, dy)
+      : this.getDirectionInputFromMapDelta(dx, dy);
+  }
+
   resolveDirectionQuestionInputForCurrentCamera(
     directionKey: string,
   ): string | null {
@@ -745,15 +771,6 @@ export class MovementInput {
       default:
         return null;
     }
-  }
-
-  fireInCurrentAimDirection(): void {
-    this.armFpsFireSuppression();
-    this.dependencies.aimHighlights.fpsAimLinePulseUntilMs = Date.now() + 220;
-    // In FPS mode, fire should first ask for direction; the direction prompt
-    // confirmation path (left-click/W/etc.) supplies the actual direction input.
-    this.dependencies.audioHapticsPlatform.armPendingThrownWeaponDirectionSound();
-    this.dependencies.inputCommands.sendInput("f");
   }
 
   armFpsFireSuppression(): void {

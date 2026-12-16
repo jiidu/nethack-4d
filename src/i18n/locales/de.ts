@@ -6,7 +6,7 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
     locale: "de-DE",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "Best\u00e4tigen",
     cancel: "Abbrechen",
     close: "Schlie\u00dfen",
@@ -573,7 +573,7 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
       title: "Spielstände",
       description: "Spielstände für die gewählte Spielversion importieren und exportieren.",
       importLabel: "Spielstand importieren",
-      importDescription: "Wähle eine NetHack-3D-Sicherung (.nh3dsave) für diese Spielversion. Importe werden sofort wirksam.",
+      importDescription: "Wähle eine NetHack-4D-Sicherung (.nh3dsave) für diese Spielversion. Importe werden sofort wirksam.",
       exportLabel: "Spielstand exportieren",
       exportDescription: "Lade eine Sicherung eines manuellen oder automatischen Spielstands samt Charaktereinstellungen herunter.",
       activeGame: "Speichere und beende das Spiel und öffne dann die Optionen im Startmenü, um Spielstände zu übertragen.",
@@ -774,9 +774,9 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
             "Dreht Bewegungstasten und Wischrichtungen entsprechend dem Y-Achsen-Winkel der Kamera.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "WASD-Tastaturbewegung im FPS-Modus aktivieren",
+          label: "WASD-Tastaturbewegung aktivieren",
           description:
-            "Verwendet W/A/S/D f\u00fcr Bewegung in der Ego-Perspektive. Deaktivieren, damit diese Tasten wie normale NetHack-Befehle funktionieren.",
+            "Verwendet W/A/S/D zur Bewegung. Deaktivieren, damit diese Tasten wie normale NetHack-Befehle funktionieren.",
         },
         controllerFpsMoveRepeatMs: {
           label: "FPS-Bewegungswiederholung linker Stick",
@@ -1317,7 +1317,7 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
       },
       startup: {
         chooseVariant: "W\u00e4hle deine NetHack-Variante:",
-        options: "NetHack 3D-Optionen",
+        options: "NetHack 4D-Optionen",
         quitGame: "Spiel beenden",
         chooseSetup: "W\u00e4hle deine Charakterkonfiguration:",
         randomCharacter: "Zufallscharakter",
@@ -1335,8 +1335,8 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
         startGame: "Spiel starten",
       },
       clientOptions: {
-        closeLabel: "NetHack-3D-Optionen schlie\u00dfen",
-        title: "NetHack 3D Client-Optionen",
+        closeLabel: "NetHack-4D-Optionen schlie\u00dfen",
+        title: "NetHack 4D Client-Optionen",
         categoriesLabel: "Einstellungskategorien",
         updates: {
           checkOnLaunchLabel:
@@ -1383,7 +1383,7 @@ export const deOverrides: LocaleOverrides<TranslationDictionary> = {
             `Warte auf Eingabe f\u00fcr ${label} (Slot ${slot}). ESC zum Abbrechen.`,
         },
         resetPrompt:
-          "NetHack-3D-Optionen auf Standardwerte zur\u00fccksetzen? Benutzerdefinierte Tilesets bleiben erhalten.",
+          "NetHack-4D-Optionen auf Standardwerte zur\u00fccksetzen? Benutzerdefinierte Tilesets bleiben erhalten.",
       },
       tilesetManager: {
         closeLabel: "Tileset-Verwaltung schlie\u00dfen",

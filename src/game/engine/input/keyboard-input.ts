@@ -132,6 +132,7 @@ export interface KeyboardInputDependencies {
     | "normalizeWaitKey"
     | "resolveDirectionQuestionInputForCurrentCamera"
     | "tryResolveCameraRelativeGameplayMovementInput"
+    | "tryResolveOverheadWasdMovementInput"
     | "tryResolveFpsDirectionQuestionInput"
     | "tryResolveFpsMovementInput"
     | "tryResolveFpsPositionLookInput"
@@ -401,7 +402,17 @@ export class KeyboardInput {
       return;
     }
 
-    if (this.isKeyboardEventFromInteractiveElement(event.target)) {
+    // Opening a panel with the mouse leaves its button focused; Escape must
+    // still close the panel.
+    const isPanelDismissKey =
+      event.key === "Escape" &&
+      (this.dependencies.promptDialogs.isInventoryDialogVisible ||
+        this.dependencies.promptDialogs.isInfoDialogVisible) &&
+      !this.dependencies.modalNavigation.isEditableModalKeyboardTarget(event.target);
+    if (
+      !isPanelDismissKey &&
+      this.isKeyboardEventFromInteractiveElement(event.target)
+    ) {
       const shouldRoutePromptKey =
         (this.dependencies.questionMenus.isInQuestion || this.dependencies.directionPrompts.isInDirectionQuestion) &&
         event.key !== "Tab" &&
@@ -657,27 +668,15 @@ export class KeyboardInput {
         event.code,
       );
       if (fpsMoveInput) {
-        const lowerFpsKey = event.key.toLowerCase();
-        const shiftedWasdMovementKey =
-          event.shiftKey &&
-          (lowerFpsKey === "w" ||
-            lowerFpsKey === "a" ||
-            lowerFpsKey === "s" ||
-            lowerFpsKey === "d");
-        if (shiftedWasdMovementKey && lowerFpsKey !== "w") {
-          // Let shifted WASD fall through to vanilla NetHack commands like A/S/D.
-        } else {
-          event.preventDefault();
-          if (event.shiftKey) {
-            if (event.repeat) {
-              return;
-            }
+        event.preventDefault();
+        if (event.shiftKey) {
+          if (!event.repeat) {
             this.dependencies.inputCommands.sendForcedDirectionalInput(fpsMoveInput);
-            return;
           }
-          this.dependencies.inputCommands.sendInput(fpsMoveInput);
           return;
         }
+        this.dependencies.inputCommands.sendInput(fpsMoveInput);
+        return;
       }
 
       if (
@@ -738,6 +737,17 @@ export class KeyboardInput {
       !this.dependencies.directionPrompts.isInDirectionQuestion &&
       !this.dependencies.movementInput.isFpsMode()
     ) {
+      const wasdMovementInput =
+        this.dependencies.movementInput.tryResolveOverheadWasdMovementInput(event);
+      if (wasdMovementInput) {
+        event.preventDefault();
+        if (!event.shiftKey) {
+          this.dependencies.inputCommands.sendInput(wasdMovementInput);
+        } else if (!event.repeat) {
+          this.dependencies.inputCommands.sendForcedDirectionalInput(wasdMovementInput);
+        }
+        return;
+      }
       const cameraRelativeMovementInput =
         this.dependencies.movementInput.tryResolveCameraRelativeGameplayMovementInput(event);
       if (cameraRelativeMovementInput) {

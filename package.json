@@ -46,10 +46,10 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "NetHack 3D desktop build",
+  "description": "NetHack 4D desktop build",
   "build": {
     "appId": "com.nethack3d.app",
-    "productName": "NetHack 3D",
+    "productName": "NetHack 4D",
     "npmRebuild": false,
     "nodeGypRebuild": false,
     "buildDependenciesFromSource": false,
@@ -100,7 +100,7 @@
       ]
     },
     "appImage": {
-      "artifactName": "NetHack 3D ${version}.${ext}"
+      "artifactName": "NetHack 4D ${version}.${ext}"
     },
     "mac": {
       "icon": "public/NetHack3D.icns",
@@ -110,11 +110,11 @@
       ]
     },
     "dmg": {
-      "artifactName": "NetHack 3D ${version} macOS.${ext}"
+      "artifactName": "NetHack 4D ${version} macOS.${ext}"
     },
     "win": {
       "icon": "public/NetHack3D.ico",
-      "executableName": "NetHack 3D",
+      "executableName": "NetHack 4D",
       "target": [
         {
           "target": "nsis",
@@ -125,13 +125,13 @@
       ]
     },
     "nsis": {
-      "artifactName": "NetHack 3D ${version} Setup.${ext}",
+      "artifactName": "NetHack 4D ${version} Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
     },
     "portable": {
-      "artifactName": "NetHack 3D ${version} Portable.${ext}",
+      "artifactName": "NetHack 4D ${version} Portable.${ext}",
       "useZip": true,
       "splashImage": "build/NetHack3D-splash.bmp",
       "unpackDirName": false

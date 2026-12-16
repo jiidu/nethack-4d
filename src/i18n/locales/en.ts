@@ -3,7 +3,7 @@ export const en = {
     locale: "en-US",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "Confirm",
     cancel: "Cancel",
     close: "Close",
@@ -554,7 +554,7 @@ export const en = {
       title: "Saves",
       description: "Import and export saves for the selected game version.",
       importLabel: "Import save",
-      importDescription: "Choose a NetHack 3D save backup (.nh3dsave) for this game version. Imports take effect immediately.",
+      importDescription: "Choose a NetHack 4D save backup (.nh3dsave) for this game version. Imports take effect immediately.",
       exportLabel: "Export save",
       exportDescription: "Download a backup of a manual save or autosave, including its character settings.",
       activeGame: "Save and quit your game, then open Options from the startup menu to import or export saves.",
@@ -751,9 +751,9 @@ export const en = {
             "Rotate movement keys and swipe directions based on the camera Y-axis angle.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "Enable WASD keyboard movement in FPS mode",
+          label: "Enable WASD keyboard movement",
           description:
-            "Use W/A/S/D for first-person movement. Disable to let those keys behave like normal NetHack commands.",
+            "Use W/A/S/D to move. Disable to let those keys behave like normal NetHack commands.",
         },
         controllerFpsMoveRepeatMs: {
           label: "FPS left-stick move repeat",
@@ -806,9 +806,9 @@ export const en = {
         asciiColorMode: {
           label: "ASCII Colors",
           description:
-            "Color scheme used when rendering 3D ASCII glyphs. NetHack 3D uses the semantic 3D palette. Classic and Terminal use the active runtime's exact colors and tty highlighting, with dark-grey and black backgrounds respectively.",
+            "Color scheme used when rendering 3D ASCII glyphs. NetHack 4D uses the semantic 3D palette. Classic and Terminal use the active runtime's exact colors and tty highlighting, with dark-grey and black backgrounds respectively.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             classic: "Classic",
             terminal: "Terminal",
           },
@@ -946,9 +946,9 @@ export const en = {
         minimapColorMode: {
           label: "Minimap colors",
           description:
-            "Choose the NetHack 3D semantic palette or NetHack's terminal colors.",
+            "Choose the NetHack 4D semantic palette or NetHack's terminal colors.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
           },
         },
@@ -1312,7 +1312,7 @@ export const en = {
       },
       startup: {
         chooseVariant: "Choose your NetHack variant:",
-        options: "NetHack 3D Options",
+        options: "NetHack 4D Options",
         quitGame: "Quit Game",
         chooseSetup: "Choose your character setup:",
         randomCharacter: "Random character",
@@ -1329,8 +1329,8 @@ export const en = {
         startGame: "Start game",
       },
       clientOptions: {
-        closeLabel: "Close NetHack 3D options",
-        title: "NetHack 3D Client Options",
+        closeLabel: "Close NetHack 4D options",
+        title: "NetHack 4D Client Options",
         categoriesLabel: "Settings categories",
         updates: {
           checkOnLaunchLabel: "Show GitHub release notifications on launch",
@@ -1373,7 +1373,7 @@ export const en = {
             `Listening for ${label} (slot ${slot}). Press ESC to cancel.`,
         },
         resetPrompt:
-          "Reset NetHack 3D options to defaults? Custom tile sets will be kept.",
+          "Reset NetHack 4D options to defaults? Custom tile sets will be kept.",
       },
       tilesetManager: {
         closeLabel: "Close tileset manager",

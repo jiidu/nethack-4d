@@ -120,7 +120,7 @@ export function useOverlayLifecycle(dependencies: UseOverlayLifecycleDependencie
 
     const measureLogoBottom = (): void => {
       const logos = Array.from(
-        document.querySelectorAll<HTMLElement>(".nethack-ascii-logo"),
+        document.querySelectorAll<HTMLElement>(".nh3d-startup-title"),
       );
       if (logos.length === 0) {
         root.style.removeProperty("--nh3d-startup-logo-bottom");
@@ -149,7 +149,7 @@ export function useOverlayLifecycle(dependencies: UseOverlayLifecycleDependencie
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(measureLogoBottom);
       const logos = document.querySelectorAll<HTMLElement>(
-        ".nethack-ascii-logo",
+        ".nh3d-startup-title",
       );
       logos.forEach((logo) => resizeObserver?.observe(logo));
     }

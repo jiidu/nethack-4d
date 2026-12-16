@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const fsp = fs.promises;
 const path = require("node:path");
 
-const launcherMarker = "NetHack 3D Linux launcher";
+const launcherMarker = "NetHack 4D Linux launcher";
 
 function fileStartsWithLauncherMarker(filePath) {
   let fileHandle = null;

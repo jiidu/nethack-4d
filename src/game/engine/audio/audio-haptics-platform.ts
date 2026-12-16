@@ -108,14 +108,14 @@ export class AudioHapticsPlatform {
       this.fmodRuntime.setEnabled(this.dependencies.engineState.clientOptions.soundEnabled);
       if (!this.dependencies.engineState.clientOptions.soundEnabled) {
         logWithOriginal(
-          "[NetHack 3D] FMOD Studio runtime initialized (audio disabled in client options).",
+          "[NetHack 4D] FMOD Studio runtime initialized (audio disabled in client options).",
         );
         return;
       }
-      logWithOriginal("[NetHack 3D] FMOD Studio runtime initialized.");
+      logWithOriginal("[NetHack 4D] FMOD Studio runtime initialized.");
       const diagnostics = this.fmodRuntime.getThreadingDiagnostics();
       logWithOriginal(
-        `[NetHack 3D] FMOD audio backend: ${diagnostics.backendMode} (update ${diagnostics.updateIntervalMs}ms, dsp ${diagnostics.dspBufferLength}x${diagnostics.dspBufferCount}, recover ${diagnostics.resumeRecoveryIntervalMs}ms).`,
+        `[NetHack 4D] FMOD audio backend: ${diagnostics.backendMode} (update ${diagnostics.updateIntervalMs}ms, dsp ${diagnostics.dspBufferLength}x${diagnostics.dspBufferCount}, recover ${diagnostics.resumeRecoveryIntervalMs}ms).`,
       );
       if (!this.fmodRuntime.isUsingThreadedAudioMixing()) {
         console.warn(

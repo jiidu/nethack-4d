@@ -40,7 +40,11 @@ export function DesktopActions({
   const catalog = actionCatalog(actionCommandNames);
   return (
     isDesktopGameRunning && !clientOptions.controllerEnabled ? (
-      <div className="nh3d-desktop-bottom-actions">
+      <div
+        className="nh3d-desktop-bottom-actions"
+        // Keep focus on the game so movement keys work after a mouse click.
+        onMouseDown={(event) => event.preventDefault()}
+      >
         {wizardCommandsSupported ? (
           <button
             className={`nh3d-desktop-bottom-button${isWizardCommandsVisible ? " is-active" : ""

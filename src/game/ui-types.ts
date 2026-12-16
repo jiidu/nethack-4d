@@ -289,6 +289,8 @@ export type TilesetWeaponSpriteFlipXByTileset = Record<string, boolean>;
 
 export type Nh3dClientOptions = {
   locale: SupportedLocale;
+  /** Bumped when a changed control default must reach existing players once. */
+  controlsRevision: number;
   fpsMode: boolean;
   fpsFov: number;
   fpsLookSensitivityX: number;
@@ -445,9 +447,12 @@ const isMobilePortrait = window.matchMedia(
 );
 const isMobile = window.matchMedia("(pointer: coarse)");
 
+export const nh3dControlsRevision = 1;
+
 export const defaultNh3dClientOptions: Nh3dClientOptions = {
   locale: resolveSystemLocale(),
-  fpsMode: false,
+  controlsRevision: nh3dControlsRevision,
+  fpsMode: true,
   fpsFov: isMobilePortrait.matches ? 95 : 62,
   fpsLookSensitivityX: isMobile.matches ? 1.5 : 1,
   fpsLookSensitivityY: isMobile.matches ? 1.5 : 1,
@@ -1142,6 +1147,7 @@ export function normalizeNh3dClientOptions(
         : resolveDefaultNh3dTilesetWeaponSpriteFlipX(tilesetPath);
   return {
     locale,
+    controlsRevision: nh3dControlsRevision,
     fpsMode: constrainFpsModeForTilesetMode(
       typeof overrides?.fpsMode === "boolean"
         ? overrides.fpsMode

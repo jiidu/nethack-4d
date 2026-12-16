@@ -1,7 +1,4 @@
 import {
-  startupMenuRainParticles
-} from "./rain";
-import {
   t
 } from "../shared/translations";
 import {
@@ -29,40 +26,6 @@ export function StartupBackdrop({
   return (
     startupMenuVisible ? (
       <>
-        <div aria-hidden="true" className="nh3d-startup-background-rain">
-          <div className="nh3d-startup-background-rain-field">
-            {startupMenuRainParticles.map((particle, index) => (
-              <span
-                className="nh3d-startup-background-rain-glyph"
-                key={index}
-                style={{
-                  left: `${particle.leftPercent}%`,
-                  opacity: particle.opacity,
-                  fontSize: `${particle.fontSizePx}px`,
-                  filter:
-                    particle.blurPx > 0
-                      ? `blur(${particle.blurPx}px)`
-                      : undefined,
-                  animationDelay: `${particle.delayMs}ms`,
-                  animationDuration: `${particle.durationMs}ms`,
-                }}
-              >
-                {particle.glyphFrames.map((glyphFrame, glyphIndex) => (
-                  <span
-                    className="nh3d-startup-background-rain-glyph-frame"
-                    key={glyphIndex}
-                    style={{
-                      animationDelay: `${glyphFrame.delayMs}ms`,
-                      animationDuration: `${glyphFrame.durationMs}ms`,
-                    }}
-                  >
-                    {glyphFrame.char}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
         <button
           aria-label={t.debugLogs.buildLabelAria(
             nh3dBuildLabel,
