@@ -1057,6 +1057,11 @@ export class InputCommands {
     const normalizedActionId = String(actionId || "")
       .trim()
       .toLowerCase();
+    const stepMatch = /^step:([^:]+):([a-z]+)$/.exec(normalizedActionId);
+    if (stepMatch) {
+      this.runStepThenQuickAction(stepMatch[1], stepMatch[2]);
+      return;
+    }
     switch (normalizedActionId) {
       case "info":
         this.executeContextualTileInfoAction();
@@ -1064,6 +1069,24 @@ export class InputCommands {
       default:
         break;
     }
+  }
+
+  /**
+   * Step onto an adjacent square, then run a quick action there (pick up,
+   * loot, ascend, descend). NetHack only allows these on the player's own
+   * square; both keys are queued in order, so the action follows the step.
+   */
+  runStepThenQuickAction(directionInput: string, actionId: string): void {
+    const allowed = ["pickup", "loot", "ascend", "descend"];
+    if (!allowed.includes(actionId) || !this.dependencies.engineState.session) {
+      return;
+    }
+    this.dependencies.tileContextActions.closeAnyTileContextMenu(true);
+    if (!this.canExecuteRepeatableGameplayAction()) {
+      return;
+    }
+    this.sendInput(directionInput);
+    this.executeQuickAction(actionId, true);
   }
 
   repeatLastAction(): void {

@@ -6,6 +6,7 @@ import { WorldClassification } from "./world/world-classification";
 import { RuntimeEntityTracking } from "./world/runtime-entity-tracking";
 import { PlayerMovement } from "./world/player-movement";
 import { FreeMovement } from "./world/free-movement";
+import { LootReachHighlight } from "./effects/loot-reach-highlight";
 import { EntityMovement } from "./world/entity-movement";
 import { CombatAttribution } from "./world/combat-attribution";
 import { RunTelemetry } from "./world/run-telemetry";
@@ -67,6 +68,7 @@ export interface EngineSystems {
   readonly runtimeEntityTracking: RuntimeEntityTracking;
   readonly playerMovement: PlayerMovement;
   readonly freeMovement: FreeMovement;
+  readonly lootReachHighlight: LootReachHighlight;
   readonly entityMovement: EntityMovement;
   readonly combatAttribution: CombatAttribution;
   readonly runTelemetry: RunTelemetry;
@@ -683,6 +685,15 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get terminalRendering() { return terminalRendering; },
     get tileRendering() { return tileRendering; },
   });
+  const lootReachHighlight: LootReachHighlight = new LootReachHighlight({
+    get billboardShatter() { return billboardShatter; },
+    get engineState() { return engineState; },
+    get entityBillboards() { return entityBillboards; },
+    get movementInput() { return movementInput; },
+    get playerMovement() { return playerMovement; },
+    get renderPipeline() { return renderPipeline; },
+    get tileRendering() { return tileRendering; },
+  });
   const keyboardInput: KeyboardInput = new KeyboardInput({
     get audioHapticsPlatform() { return audioHapticsPlatform; },
     get freeMovement() { return freeMovement; },
@@ -896,6 +907,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     runtimeEntityTracking,
     playerMovement,
     freeMovement,
+    lootReachHighlight,
     entityMovement,
     combatAttribution,
     runTelemetry,

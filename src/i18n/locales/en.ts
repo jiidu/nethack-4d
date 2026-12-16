@@ -984,6 +984,11 @@ export const en = {
           description:
             "Turn FMOD audio on or off. Disabling reduces audio processing overhead on lower-end devices.",
         },
+        musicEnabled: {
+          label: "Music",
+          description:
+            "Medieval music on the title screen, and now and then during play with quiet stretches in between.",
+        },
         groupMobileControls: "Mobile controls",
         invertTouchPanningDirection: {
           label: "Invert panning direction",

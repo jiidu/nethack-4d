@@ -107,6 +107,7 @@ export interface TileContextActionsDependencies {
     MovementInput,
     "isFpsMode"
     | "shouldUseFpsSelfTileDirectionTarget"
+    | "getDirectionInputFromMapDelta"
   >;
   readonly playerMovement: Pick<
     PlayerMovement,
@@ -337,12 +338,15 @@ export class TileContextActions {
       return false;
     }
     const key = `${x},${y}`;
+    const userData = this.dependencies.tileRendering.tileMap.get(key)?.userData;
+    if (userData?.isMonsterLikeCharacter) {
+      return true;
+    }
+    // Standing item sprites share the billboard map with monsters; a square
+    // whose glyph is an item holds no visible monster (NetHack would show it).
     return (
-      this.dependencies.entityBillboards.monsterBillboards.has(key) ||
-      Boolean(
-        this.dependencies.tileRendering.tileMap.get(key)?.userData
-          ?.isMonsterLikeCharacter,
-      )
+      this.dependencies.entityBillboards.monsterBillboards.has(key) &&
+      userData?.isLootLikeCharacter !== true
     );
   }
 
@@ -370,6 +374,25 @@ export class TileContextActions {
     return true;
   }
 
+  /** Direction key to step from the player onto `key`, if that square is adjacent. */
+  resolveAdjacentStepInput(key: string): string | null {
+    const [rawX, rawY] = key.split(",");
+    const x = Number.parseInt(rawX, 10);
+    const y = Number.parseInt(rawY, 10);
+    const { playerPos } = this.dependencies.playerMovement;
+    const dx = x - playerPos.x;
+    const dy = y - playerPos.y;
+    if (!Number.isFinite(dx) || !Number.isFinite(dy) || (dx === 0 && dy === 0)) return null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) return null;
+    return this.dependencies.movementInput.getDirectionInputFromMapDelta(dx, dy);
+  }
+
+  private isStairsTile(x: number, y: number): boolean {
+    const mesh = this.dependencies.tileRendering.tileMap.get(`${x},${y}`);
+    const kind = mesh?.userData?.materialKind;
+    return (kind === "stairs_up" || kind === "stairs_down") && !this.isMonsterTile(x, y);
+  }
+
   private isLootTile(x: number, y: number): boolean {
     const { playerPos } = this.dependencies.playerMovement;
     if (x === playerPos.x && y === playerPos.y) {
@@ -388,13 +411,24 @@ export class TileContextActions {
     if (!this.dependencies.movementInput.isFpsMode()) {
       return false;
     }
+    const { playerPos } = this.dependencies.playerMovement;
     const target = this.dependencies.pointerTargeting.getTileUnderFpsCrosshair();
     if (target && this.isLootTile(target.x, target.y)) {
       this.openFpsCrosshairContextMenu();
       return true;
     }
+    // Stairs within reach: offer Ascend / Descend instead of a swing.
+    const isWithinReach = (x: number, y: number) =>
+      Math.max(Math.abs(x - playerPos.x), Math.abs(y - playerPos.y)) <= 1;
+    if (target && this.isStairsTile(target.x, target.y) && isWithinReach(target.x, target.y)) {
+      this.openFpsCrosshairContextMenu();
+      return true;
+    }
     const aim = this.dependencies.camera.getFpsAimDirectionFromCamera();
-    const { playerPos } = this.dependencies.playerMovement;
+    if (aim && this.isStairsTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
+      this.openFpsCrosshairContextMenu({ x: playerPos.x + aim.dx, y: playerPos.y + aim.dy });
+      return true;
+    }
     if (aim && this.isLootTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
       this.openFpsCrosshairContextMenu({ x: playerPos.x + aim.dx, y: playerPos.y + aim.dy });
       return true;
@@ -898,7 +932,8 @@ export class TileContextActions {
     if (
       !isPlayerTile &&
       (Boolean(mesh.userData?.isMonsterLikeCharacter) ||
-        this.dependencies.entityBillboards.monsterBillboards.has(key))
+        (this.dependencies.entityBillboards.monsterBillboards.has(key) &&
+          !mesh.userData?.isLootLikeCharacter))
     ) {
       return "monster";
     }
@@ -1151,9 +1186,11 @@ export class TileContextActions {
       });
     };
 
+    // Item sprites share the billboard map with monsters.
     let isMonster =
       Boolean(mesh.userData?.isMonsterLikeCharacter) ||
-      this.dependencies.entityBillboards.monsterBillboards.has(key);
+      (this.dependencies.entityBillboards.monsterBillboards.has(key) &&
+        !mesh.userData?.isLootLikeCharacter);
     let isLoot = Boolean(mesh.userData?.isLootLikeCharacter);
     let isWall = Boolean(mesh.userData?.isWall);
     let materialKind =
@@ -1253,6 +1290,15 @@ export class TileContextActions {
       // The player's own tile should still allow self-tile actions (loot/pickup).
       isMonster = false;
     }
+    // NetHack only picks up, loots or takes stairs on the player's own square.
+    // On an adjacent square these actions step there first (see
+    // InputCommands.runContextualAction "step:").
+    const adjacentStepInput = isTargetPlayerTile ? null : this.resolveAdjacentStepInput(key);
+    const addStepThenQuickAction = (actionId: string, label: string) => {
+      if (adjacentStepInput) {
+        addContextualAction(`step-${actionId}`, label, `step:${adjacentStepInput}:${actionId}`);
+      }
+    };
     const isStairsUp = materialKind === "stairs_up";
     const isStairsDown = materialKind === "stairs_down";
     const supportsTipContextAction = this.dependencies.tilesetAssets.resolveRuntimeVersion() !== "slashem";
@@ -1275,10 +1321,12 @@ export class TileContextActions {
     }
 
     if (isStairsUp) {
-      addQuickAction("ascend", "Ascend (<)");
+      if (isTargetPlayerTile) addQuickAction("ascend", "Ascend (<)");
+      else addStepThenQuickAction("ascend", "Ascend (<)");
     }
     if (isStairsDown) {
-      addQuickAction("descend", "Descend (>)");
+      if (isTargetPlayerTile) addQuickAction("descend", "Descend (>)");
+      else addStepThenQuickAction("descend", "Descend (>)");
     }
 
     if (!isTargetPlayerTile) {
@@ -1300,6 +1348,9 @@ export class TileContextActions {
         addQuickAction("pickup", "Pick Up");
         addQuickAction("loot", "Loot");
         addQuickAction("eat", "Eat");
+      } else {
+        addStepThenQuickAction("pickup", "Pick Up");
+        addStepThenQuickAction("loot", "Loot");
       }
       return finalizeActions({
         includeCast: supportsCastContextAction,

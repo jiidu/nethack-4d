@@ -156,11 +156,44 @@ describe("FPS left-click on items", () => {
     vi.mocked(f.dependencies.pointerTargeting.getTileUnderFpsCrosshair).mockReturnValue({
       key: "4,6", x: 4, y: 6, mesh: f.dependencies.tileRendering.tileMap.get("4,6")!,
     } as never);
-    const adjacentItem = new THREE.Mesh();
-    adjacentItem.userData.isLootLikeCharacter = true;
-    f.dependencies.tileRendering.tileMap.set("5,6", adjacentItem);
+    const monsterOnItem = new THREE.Mesh();
+    monsterOnItem.userData.isMonsterLikeCharacter = true;
+    f.dependencies.tileRendering.tileMap.set("5,6", monsterOnItem);
     f.dependencies.entityBillboards.monsterBillboards.set("5,6", new THREE.Sprite());
     expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(false);
     expect(openMenu).not.toHaveBeenCalled();
+  });
+
+  it("treats a standing item sprite as an item, not a monster", () => {
+    const f = fixture();
+    const openMenu = vi.spyOn(f.context, "openFpsCrosshairContextMenu").mockImplementation(() => {});
+    const chest = new THREE.Mesh();
+    chest.userData.isLootLikeCharacter = true;
+    f.dependencies.tileRendering.tileMap.set("5,6", chest);
+    f.dependencies.entityBillboards.monsterBillboards.set("5,6", new THREE.Sprite());
+    expect(f.context.tryRunFpsMeleePrimaryClickAction()).toBe(false);
+    expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(true);
+    expect(openMenu).toHaveBeenLastCalledWith({ x: 5, y: 6 });
+  });
+
+  it("offers Pick Up, Loot and stairs on an adjacent square as step-then-act", () => {
+    const f = fixture();
+    (f.dependencies.movementInput as unknown as Record<string, unknown>).getDirectionInputFromMapDelta =
+      vi.fn((dx: number, dy: number) => (dx === 1 && dy === 0 ? "l" : null));
+    const chest = new THREE.Mesh();
+    chest.userData.isLootLikeCharacter = true;
+    const itemActions = f.context.getFpsCrosshairActionsForTile("5,6", chest);
+    expect(itemActions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "contextual", label: "Pick Up", value: "step:l:pickup" }),
+      expect.objectContaining({ kind: "contextual", label: "Loot", value: "step:l:loot" }),
+    ]));
+    const stairs = new THREE.Mesh();
+    stairs.userData.materialKind = "stairs_down";
+    const stairActions = f.context.getFpsCrosshairActionsForTile("5,6", stairs);
+    expect(stairActions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "contextual", value: "step:l:descend" }),
+    ]));
+    const farChest = f.context.getFpsCrosshairActionsForTile("8,6", chest);
+    expect(farChest.some((action) => action.label === "Pick Up")).toBe(false);
   });
 });

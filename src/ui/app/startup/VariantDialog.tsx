@@ -13,6 +13,12 @@ import {
   requestGameQuit
 } from "../shared/platform";
 
+/**
+ * NetHack 5.0 is hidden from the start menu for now; development focuses on
+ * 3.6.7. Its runtime and code stay in place: set this to true to bring it back.
+ */
+const showNethack5Variant = false;
+
 export interface VariantDialogProps {
   startupInitialLoadingVisible: boolean;
   startupVariantDialogVisible: boolean;
@@ -54,16 +60,18 @@ export function VariantDialog({
           data-nh3d-overflow-glow
           data-nh3d-overflow-glow-host="parent"
         >
-          <button
-            className="nh3d-choice-button nh3d-character-setup-choice-button"
-            onClick={() => {
-              setRuntimeVersion("5.0");
-              setStartupFlowStep("choose");
-            }}
-            type="button"
-          >
-            NetHack 5.0
-          </button>
+          {showNethack5Variant ? (
+            <button
+              className="nh3d-choice-button nh3d-character-setup-choice-button"
+              onClick={() => {
+                setRuntimeVersion("5.0");
+                setStartupFlowStep("choose");
+              }}
+              type="button"
+            >
+              NetHack 5.0
+            </button>
+          ) : null}
           <button
             className="nh3d-choice-button nh3d-character-setup-choice-button"
             onClick={() => {

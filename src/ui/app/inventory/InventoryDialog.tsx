@@ -1,6 +1,8 @@
 import {
-  type CSSProperties
+  type CSSProperties,
+  useState
 } from "react";
+import { InventoryEquipmentView } from "./InventoryEquipmentView";
 import type { NethackMenuItem, InventoryDialogState, Nethack3DEngineController, Nh3dInventoryFixedTileSizeMode } from "../../../game/ui-types";
 import AnimatedDialog from "../../modals/AnimatedDialog";
 import type * as React from "react";
@@ -16,6 +18,19 @@ import {
   resolveMenuItemFallbackGlyph,
   resolveMenuItemTileIndex
 } from "../tilesets/menu-glyphs";
+
+type InventoryViewMode = "equipment" | "list";
+const inventoryViewModeStorageKey = "nh3d-inventory-view-mode";
+
+function readStoredInventoryViewMode(): InventoryViewMode {
+  try {
+    return globalThis.localStorage?.getItem(inventoryViewModeStorageKey) === "list"
+      ? "list"
+      : "equipment";
+  } catch {
+    return "equipment";
+  }
+}
 
 export interface InventoryDialogProps {
   inventoryReducedMotionEnabled: boolean;
@@ -94,6 +109,16 @@ export function InventoryDialog({
   inventoryKeyboardActivationKeysDownRef,
   inventoryCloseInstructionText,
 }: InventoryDialogProps) {
+  const [viewMode, setViewModeState] = useState<InventoryViewMode>(readStoredInventoryViewMode);
+  const setViewMode = (mode: InventoryViewMode) => {
+    setViewModeState(mode);
+    setInventoryContextMenu(null);
+    try {
+      globalThis.localStorage?.setItem(inventoryViewModeStorageKey, mode);
+    } catch {
+      // Storage may be unavailable; the choice then lasts for this session.
+    }
+  };
   return (
     <AnimatedDialog
       className={`nh3d-dialog nh3d-dialog-inventory nh3d-dialog-fixed-actions nh3d-dialog-has-mobile-close${inventoryReducedMotionEnabled
@@ -112,6 +137,35 @@ export function InventoryDialog({
         t.dialogs.inventory.closeLabel,
       )}
       <div className="nh3d-inventory-title">{t.dialogs.inventory.title}</div>
+      <div className="nh3d-inventory-view-tabs" role="tablist" aria-label="Inventory view">
+        {(["equipment", "list"] as const).map((mode) => (
+          <button
+            aria-selected={viewMode === mode}
+            className={`nh3d-inventory-view-tab${viewMode === mode ? " is-selected" : ""}`}
+            key={mode}
+            onClick={() => setViewMode(mode)}
+            role="tab"
+            type="button"
+          >
+            {mode === "equipment" ? "Equipment" : "List"}
+          </button>
+        ))}
+      </div>
+      {viewMode === "equipment" ? (
+        <div className="nh3d-overflow-glow-frame nh3d-overflow-glow-shell-fill">
+          <InventoryEquipmentView
+            activeAccelerator={inventoryContextMenu?.accelerator ?? null}
+            inventoryContextActionsEnabled={inventoryContextActionsEnabled}
+            items={inventory.items}
+            onCloseItemMenu={() => setInventoryContextMenu(null)}
+            onOpenItem={(item, clientX, clientY, anchorRect, focusMenu) =>
+              openInventoryContextMenu(item, clientX, clientY, anchorRect, { focusMenu })
+            }
+            renderMenuItemTilePreview={renderMenuItemTilePreview}
+            tilesUiEnabled={tilesUiEnabled}
+          />
+        </div>
+      ) : (
       <div className="nh3d-overflow-glow-frame nh3d-overflow-glow-shell-fill">
         <div
           className={`nh3d-inventory-items${inventoryReducedMotionEnabled
@@ -412,6 +466,7 @@ export function InventoryDialog({
           )}
         </div>
       </div>
+      )}
       <div className="nh3d-inventory-close">
         {inventoryCloseInstructionText}
       </div>

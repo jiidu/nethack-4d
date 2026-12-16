@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { backgroundMusic } from "../../../audio/medieval-music";
 import {
   t
 } from "../shared/translations";
@@ -8,6 +10,7 @@ import {
 
 export interface StartupBackdropProps {
   startupMenuVisible: boolean;
+  musicEnabled: boolean;
   startupBuildLabelClickCount: number;
   handleStartupBuildLabelClick: () => void;
   startupBuildLabelToastVisible: boolean;
@@ -17,12 +20,18 @@ export interface StartupBackdropProps {
 
 export function StartupBackdrop({
   startupMenuVisible,
+  musicEnabled,
   startupBuildLabelClickCount,
   handleStartupBuildLabelClick,
   startupBuildLabelToastVisible,
   isDebugSessionLogsLinkVisible,
   openDebugSessionLogsDialog,
 }: StartupBackdropProps) {
+  // Title music on the start menus; occasional tunes with silences in play.
+  useEffect(() => {
+    backgroundMusic.setMode(!musicEnabled ? "off" : startupMenuVisible ? "title" : "game");
+  }, [musicEnabled, startupMenuVisible]);
+
   return (
     startupMenuVisible ? (
       <>

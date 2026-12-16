@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GlyphTextures, type GlyphTexturesDependencies } from "./glyph-textures";
+import { cleanChromaKeyFringe, GlyphTextures, type GlyphTexturesDependencies } from "./glyph-textures";
 import { EntityBillboards, type EntityBillboardsDependencies } from "./entity-billboards";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -107,12 +107,53 @@ describe("solid chroma key", () => {
       0x46, 0x6d, 0x6c, 255, // exact key
       0x47, 0x6c, 0x6d, 255, // shifted by one: was left as visible speckle
       0x49, 0x70, 0x69, 255, // shifted by three: still background
-      0x4a, 0x6d, 0x6c, 255, // four away: treated as sprite colour
+      0x4a, 0x6d, 0x6c, 255, // four away, touching background: edge noise
     ]);
     const context = { getImageData: () => ({ data: pixels }), putImageData: vi.fn() };
     (textures as unknown as { dependencies: { engineState: { clientOptions: Record<string, unknown> } } })
       .dependencies.engineState.clientOptions.tilesetSolidChromaKeyColorHex = "#466d6c";
     textures.applySolidColorChromaKey(context as unknown as CanvasRenderingContext2D, 4, 1);
-    expect([pixels[3], pixels[7], pixels[11], pixels[15]]).toEqual([0, 0, 0, 255]);
+    expect([pixels[3], pixels[7], pixels[11], pixels[15]]).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe("chroma key fringe cleanup", () => {
+  const key = { r: 70, g: 109, b: 108 };
+  const grid = (cells: string[], colours: Record<string, [number, number, number]>) => {
+    const width = cells[0].length;
+    const data = new Uint8ClampedArray(width * cells.length * 4);
+    cells.forEach((row, y) => [...row].forEach((cell, x) => {
+      const i = (y * width + x) * 4;
+      if (cell === ".") return;
+      const [r, g, b] = colours[cell];
+      data.set([r, g, b, 255], i);
+    }));
+    return { data, width, height: cells.length };
+  };
+  const alphaMap = (data: Uint8ClampedArray, width: number) =>
+    Array.from({ length: data.length / 4 / width }, (_, y) =>
+      Array.from({ length: width }, (_, x) => (data[(y * width + x) * 4 + 3] ? "#" : ".")).join(""));
+
+  it("clears near-key edge noise and specks but keeps the sprite", () => {
+    // S sprite (red), n near-key noise on its edge, t teal inside the sprite,
+    // p a lone near-key speck, f a far colour speck.
+    const { data, width, height } = grid(
+      [
+        "p......",
+        "..nSSS.",
+        "..SStS.",
+        "..SSSS.",
+        "......f",
+      ],
+      { S: [200, 40, 40], n: [75, 107, 108], t: [80, 115, 112], p: [52, 104, 81], f: [250, 250, 250] },
+    );
+    cleanChromaKeyFringe(data, width, height, key);
+    expect(alphaMap(data, width)).toEqual([
+      ".......",
+      "...SSS.".replace(/S/g, "#"),
+      "..####.",
+      "..####.",
+      "......#",
+    ]);
   });
 });
