@@ -136,6 +136,18 @@ Runtime waiters belong to `src/runtime/local/input/input-requests.ts`; menu wait
 
 Runtime assembly is synchronous and completes before WASM startup. Callback guards remain in the root; domain callbacks read current peer state through declared dependencies. Keep position-mode changes, input consumption, menu-result writes, and event emission in their existing order when editing the owners.
 
+## Free First-Person Movement
+
+In first person (not terminal mode), unshifted WASD and arrow keys do not send NetHack keys directly. `KeyboardInput.handleKeyDown` hands them to `FreeMovement.handleMovementKeyDown` (`src/game/engine/world/free-movement.ts`), which tracks held keys until keyup or window blur.
+
+- `FreeMovement.update` runs each frame before `Camera.updateCamera`. It moves an eye offset (world units from the player tile centre) relative to `cameraYaw`.
+- Crossing a tile edge sends one ordinary direction key through `sendInput`, so footsteps, prediction and auto-turn suppression behave as for keyboard steps. Only one step is pending at a time; an unanswered step counts as refused after `pendingStepTimeoutMs`.
+- Known walls (`tileMap` `userData.isWall`) block client-side so the eye slides along them. Everything else (monsters, doors, boulders, unseen tiles) is left to NetHack; a refused step eases the eye back inside the tile.
+- When `playerPos` changes, the offset is re-based onto the new tile. Steps it did not send (hjkl, Shift-run, travel) glide to the tile centre; jumps over one tile reset to the centre.
+- Movement pauses and held keys clear while a question, direction prompt, position mode, game over or pointer-lock-blocking UI is active.
+- `Camera.updateCamera` uses `playerPos + offset` as the FPS eye position. The step transition still runs so its completion bookkeeping (pending tile flush) is unchanged.
+- Shifted directions, hjkl and numpad keep NetHack's own step and run behavior.
+
 ## Runtime Input Broker Model
 
 ### Core Types

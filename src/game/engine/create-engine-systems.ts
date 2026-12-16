@@ -5,6 +5,7 @@ import { TileUpdates } from "./world/tile-updates";
 import { WorldClassification } from "./world/world-classification";
 import { RuntimeEntityTracking } from "./world/runtime-entity-tracking";
 import { PlayerMovement } from "./world/player-movement";
+import { FreeMovement } from "./world/free-movement";
 import { EntityMovement } from "./world/entity-movement";
 import { CombatAttribution } from "./world/combat-attribution";
 import { RunTelemetry } from "./world/run-telemetry";
@@ -65,6 +66,7 @@ export interface EngineSystems {
   readonly worldClassification: WorldClassification;
   readonly runtimeEntityTracking: RuntimeEntityTracking;
   readonly playerMovement: PlayerMovement;
+  readonly freeMovement: FreeMovement;
   readonly entityMovement: EntityMovement;
   readonly combatAttribution: CombatAttribution;
   readonly runTelemetry: RunTelemetry;
@@ -535,6 +537,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get tilesetAssets() { return tilesetAssets; },
   });
   const camera: Camera = new Camera({
+    get freeMovement() { return freeMovement; },
     get bloodParticles() { return bloodParticles; },
     get damageNumbers() { return damageNumbers; },
     get directionPrompts() { return directionPrompts; },
@@ -667,8 +670,22 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get terminalRendering() { return terminalRendering; },
     get tileRendering() { return tileRendering; },
   });
+  const freeMovement: FreeMovement = new FreeMovement({
+    get camera() { return camera; },
+    get directionPrompts() { return directionPrompts; },
+    get gameOver() { return gameOver; },
+    get inputCommands() { return inputCommands; },
+    get movementInput() { return movementInput; },
+    get playerMovement() { return playerMovement; },
+    get pointerLock() { return pointerLock; },
+    get positionSelection() { return positionSelection; },
+    get questionMenus() { return questionMenus; },
+    get terminalRendering() { return terminalRendering; },
+    get tileRendering() { return tileRendering; },
+  });
   const keyboardInput: KeyboardInput = new KeyboardInput({
     get audioHapticsPlatform() { return audioHapticsPlatform; },
+    get freeMovement() { return freeMovement; },
     get camera() { return camera; },
     get controllerDialogs() { return controllerDialogs; },
     get controllerGameplay() { return controllerGameplay; },
@@ -878,6 +895,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     worldClassification,
     runtimeEntityTracking,
     playerMovement,
+    freeMovement,
     entityMovement,
     combatAttribution,
     runTelemetry,

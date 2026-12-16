@@ -25,8 +25,15 @@ import type { RenderPipeline } from "../rendering/render-pipeline";
 import type { RunTelemetry } from "../world/run-telemetry";
 import type { TileContextActions } from "../ui/tile-context-actions";
 import type { TouchInput } from "./touch-input";
+import type { FreeMovement } from "../world/free-movement";
 
 export interface KeyboardInputDependencies {
+  readonly freeMovement: Pick<
+    FreeMovement,
+    "clearHeldMovementKeys"
+    | "handleMovementKeyDown"
+    | "handleMovementKeyUp"
+  >;
   readonly audioHapticsPlatform: Pick<
     AudioHapticsPlatform,
     "armPendingThrownWeaponDirectionSound"
@@ -307,6 +314,7 @@ export class KeyboardInput {
   }
 
   handleKeyUp(event: KeyboardEvent): void {
+    this.dependencies.freeMovement.handleMovementKeyUp(event);
     if (event.key === "Alt" || event.key === "Meta") {
       this.dependencies.extendedCommands.altOrMetaHeld = false;
     }
@@ -339,6 +347,7 @@ export class KeyboardInput {
   handleWindowBlur(): void {
     const wasMiddleMouseRotating = this.dependencies.mouseInput.isMiddleMouseDown;
     this.dependencies.extendedCommands.altOrMetaHeld = false;
+    this.dependencies.freeMovement.clearHeldMovementKeys();
     this.dependencies.movementInput.clearPlayerCliparoundInputCooldown();
     this.dependencies.touchInput.clearFpsTouchGestures();
     this.dependencies.directionPrompts.clearDirectionPromptOverlayInteraction();
@@ -663,6 +672,12 @@ export class KeyboardInput {
       !event.ctrlKey &&
       !event.metaKey
     ) {
+      // WASD/arrows glide freely; crossing a tile edge sends the NetHack step.
+      if (this.dependencies.freeMovement.handleMovementKeyDown(event)) {
+        event.preventDefault();
+        return;
+      }
+
       const fpsMoveInput = this.dependencies.movementInput.tryResolveFpsMovementInput(
         event.key,
         event.code,
