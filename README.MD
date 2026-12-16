@@ -1,8 +1,34 @@
-# NetHack 3D
+# NetHack 4D
+
+**NetHack where the fourth dimension is time.**
+
+NetHack 4D is a project to build a real-time, tileless version of NetHack that stays true to the original in every other respect. Turns give way to continuous time and the grid to free movement, while the monsters, items, roles and dungeons remain the ones NetHack players know.
+
+The aim is to bring NetHack's exciting world and story into a faster, more approachable form.
+
+**[Play in your browser](https://jiidu.github.io/nethack-4d/)**
+
+## Project Status
+
+This is an early work in progress. The game currently plays like NetHack 3D, the project it is built on: it is still turn-based and uses a grid.
+
+- [ ] Real-time play on the existing grid
+- [ ] Continuous time in the game engine
+- [ ] Free, tileless movement
+
+## Credits and Origins
+
+NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4, which provides the 3D client, interface and engine integration. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
+
+The rest of this README comes from NetHack 3D and describes the features this project inherits. Its download links and release notes refer to NetHack 3D.
+
+---
+
+## About NetHack 3D
 
 Classic NetHack, presented as an interactive 3D dungeon. Play from above, step inside in first person, use an authentic terminal view, or explore in virtual reality on Meta Quest. The original NetHack game rules and depth are preserved.
 
-**[Play in your browser](https://jamesiv4.github.io/nethack-3d/) · [Download the app](https://github.com/JamesIV4/nethack-3d/releases/latest)**
+**[Play NetHack 3D in your browser](https://jamesiv4.github.io/nethack-3d/) · [Download NetHack 3D](https://github.com/JamesIV4/nethack-3d/releases/latest)**
 
 [Ways to play](#ways-to-play) · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally)
 
