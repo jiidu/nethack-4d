@@ -72,6 +72,7 @@ describe("position selection lifecycle", () => {
     const camera = new Camera({
       positionSelection: f.position, playerMovement: { playerPos: { x: 5, y: 6 } },
       movementInput: { isFpsMode: () => true }, terminalRendering: { isTerminalDisplayMode: () => false },
+      freeMovement: { isFreeMovementActive: () => true, offsetX: 0, offsetY: 0 },
     } as unknown as CameraDependencies);
     camera.camera = f.camera.camera; camera.camera.up.set(0, 0, 1);
     camera.cameraYaw = .4; camera.cameraPitch = .2;

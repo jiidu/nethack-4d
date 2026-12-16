@@ -119,8 +119,7 @@ export function useClientOptionsActions(dependencies: UseClientOptionsActionsDep
   const persistLocaleSelectionAndReloadIfNeeded = useCallback(
     async (nextOptions: Nh3dClientOptions): Promise<void> => {
       const previousLocale = getCurrentLocale();
-      setCurrentLocale(nextOptions.locale);
-      if (nextOptions.locale === previousLocale) {
+      if (setCurrentLocale(nextOptions.locale) === previousLocale) {
         return;
       }
       try {

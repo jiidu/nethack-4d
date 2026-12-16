@@ -26,6 +26,14 @@ function resolveProjectPackageVersion(): string {
   }
 }
 
+/** Build date shown after the version, as DD-MM-YYYY (e.g. 16-12-2026). */
+function resolveBuildDateLabel(): string {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  return `${day}-${month}-${now.getFullYear()}`;
+}
+
 function resolveBuildCommitSha(): string {
   const explicitEnvSha =
     typeof process.env.VITE_NH3D_BUILD_COMMIT_SHA === "string"
@@ -128,6 +136,7 @@ const wasm367CompatTag = "wasm-367-forked";
 const wasm5CompatTag = "wasm-5-forked";
 const slashemCompatTag = "slashem-343-forked";
 const projectVersion = resolveProjectPackageVersion();
+const buildDateLabel = resolveBuildDateLabel();
 const wasm367RuntimeBuildTag = buildRuntimeAssetTag([
   wasm367RuntimeBuildJsPath,
   resolvePublicAssetPath("nethack-367.wasm"),
@@ -359,6 +368,7 @@ export default defineConfig({
   ],
   define: {
     "import.meta.env.VITE_NH3D_APP_VERSION": JSON.stringify(projectVersion),
+    "import.meta.env.VITE_NH3D_BUILD_DATE": JSON.stringify(buildDateLabel),
     "import.meta.env.VITE_NH3D_BUILD_COMMIT_SHA": JSON.stringify(
       resolvedBuildCommitSha,
     ),

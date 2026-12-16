@@ -56,7 +56,12 @@ export function useAppliedClientOptionsEffects(dependencies: UseAppliedClientOpt
     if (clientOptions.locale === currentLocale) {
       return;
     }
-    setCurrentLocale(clientOptions.locale);
+    // Reload only when the effective locale really changed; a locale that
+    // resolves back to the current one (e.g. while English-only) would
+    // otherwise reload the page forever.
+    if (setCurrentLocale(clientOptions.locale) === currentLocale) {
+      return;
+    }
     if (typeof window !== "undefined") {
       window.location.reload();
     }

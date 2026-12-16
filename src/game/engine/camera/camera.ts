@@ -12,6 +12,7 @@ import type { BloodParticles } from "../effects/blood-particles";
 import type { DamageNumbers } from "../effects/damage-numbers";
 import type { DirectionPrompts } from "../ui/direction-prompts";
 import type { EngineState } from "../runtime/engine-state";
+import type { FreeMovement } from "../world/free-movement";
 import type { HeldWeapon } from "../rendering/held-weapon";
 import type { Minimap } from "../ui/minimap";
 import type { MouseInput } from "../input/mouse-input";
@@ -47,6 +48,12 @@ export interface CameraDependencies {
   readonly heldWeapon: Pick<
     HeldWeapon,
     "applyFpsHeldWeaponSwayImpulse"
+  >;
+  readonly freeMovement: Pick<
+    FreeMovement,
+    "isFreeMovementActive"
+    | "offsetX"
+    | "offsetY"
   >;
   readonly minimap: Pick<
     Minimap,
@@ -1146,6 +1153,13 @@ export class Camera {
             this.dependencies.tileUpdates.schedulePendingTileFlush();
           }
         }
+      }
+
+      if (this.dependencies.freeMovement.isFreeMovementActive()) {
+        // Free movement owns the eye position; the step transition above still
+        // runs so its completion bookkeeping (tile flushes) is unchanged.
+        eyeX = targetEyeX + this.dependencies.freeMovement.offsetX;
+        eyeY = targetEyeY + this.dependencies.freeMovement.offsetY;
       }
 
       if (this.dependencies.positionSelection.isFpsFarLookViewActive()) {

@@ -1722,6 +1722,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.tilesetAssets.vultureTilesetTranslator?.updateIdlePreloading();
     this.systems.entityMovement.updateEntityMoveTransitions();
     this.systems.camera.updateCameraPanInertia(deltaSeconds);
+    this.systems.freeMovement.update(deltaSeconds);
     // Preserve step completion and queued tile flushing before later visual updates.
     this.systems.camera.updateCamera(deltaSeconds);
     this.systems.promptDialogs.maybeRequestPendingStartupInventoryRefresh();

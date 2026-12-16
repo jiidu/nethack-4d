@@ -54,6 +54,11 @@ export function StartupBackdrop({
           </button>
         ) : null}
       </>
-    ) : null
+    ) : (
+      // Keep the version visible during play too, without catching input.
+      <div aria-hidden="true" className="nh3d-build-version-label">
+        {nh3dBuildLabel}
+      </div>
+    )
   );
 }
