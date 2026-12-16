@@ -442,7 +442,7 @@ export default defineConfig({
     "import.meta.env.VITE_NH3D_WASM_SLASHEM_HAS_CHECKPOINT_RESUME_BRIDGE":
       JSON.stringify(slashemHasCheckpointResumeBridge),
   },
-  base: isQuestBuild ? "/" : isElectronBuild ? "./" : isGitHubActions ? "/nethack-3d/" : "/",
+  base: isQuestBuild ? "/" : isElectronBuild ? "./" : isGitHubActions ? "/nethack-4d/" : "/",
   server: {
     allowedHosts: true,
     ...(enableCrossOriginIsolation
