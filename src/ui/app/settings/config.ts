@@ -539,6 +539,12 @@ export const clientOptionsConfig: ClientOption[] = [
     type: "boolean",
   },
   {
+    key: "musicEnabled",
+    label: t.clientOptions.config.musicEnabled.label,
+    description: t.clientOptions.config.musicEnabled.description,
+    type: "boolean",
+  },
+  {
     key: "group-combat",
     label: t.clientOptions.config.groupCombat,
     type: "group",

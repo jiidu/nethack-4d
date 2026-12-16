@@ -25,6 +25,57 @@ import type { VultureProjectionDebug } from "../diagnostics/vulture-projection-d
 /** Per-channel distance from the solid chroma key still treated as background. */
 export const TILESET_SOLID_CHROMA_KEY_TOLERANCE = 3;
 
+/**
+ * Sprite edges in some atlases (Nevanda) carry resampling noise: pixels a few
+ * to a few dozen steps from the key colour. They are invisible against the
+ * teal floor but show as specks against dark scenes. After the key pass,
+ * pixels near the key that touch removed background are cleared too, as are
+ * near-key specks with at most one opaque neighbour. Sprite interiors, which
+ * do not touch the background, keep their colours.
+ */
+export const TILESET_CHROMA_FRINGE_TOLERANCE = 24;
+export const TILESET_CHROMA_SPECK_TOLERANCE = 48;
+const TILESET_CHROMA_FRINGE_PASSES = 2;
+
+export function cleanChromaKeyFringe(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  key: { r: number; g: number; b: number },
+): void {
+  const distance = (i: number) =>
+    Math.max(Math.abs(data[i] - key.r), Math.abs(data[i + 1] - key.g), Math.abs(data[i + 2] - key.b));
+  for (let pass = 0; pass < TILESET_CHROMA_FRINGE_PASSES; pass += 1) {
+    const clear: number[] = [];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const i = (y * width + x) * 4;
+        if (data[i + 3] === 0) continue;
+        const d = distance(i);
+        if (d > TILESET_CHROMA_SPECK_TOLERANCE) continue;
+        let touchesBackground = false;
+        let opaqueNeighbours = 0;
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            // Outside the tile counts as neither background nor sprite.
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            if (data[(ny * width + nx) * 4 + 3] === 0) touchesBackground = true;
+            else opaqueNeighbours += 1;
+          }
+        }
+        if ((touchesBackground && d <= TILESET_CHROMA_FRINGE_TOLERANCE) || opaqueNeighbours <= 1) {
+          clear.push(i);
+        }
+      }
+    }
+    if (clear.length === 0) return;
+    for (const i of clear) data[i + 3] = 0;
+  }
+}
+
 export interface GlyphTexturesDependencies {
   readonly engineState: Pick<
     EngineState,
@@ -615,6 +666,7 @@ export class GlyphTextures {
         data[i + 3] = 0;
       }
     }
+    cleanChromaKeyFringe(data, tileSize, tileHeight, solidColor);
     context.putImageData(imageData, 0, 0);
   }
 

@@ -87,6 +87,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
       this.systems.camera.cameraDistance = 0;
       this.systems.camera.cameraPitch = 0;
       this.systems.camera.cameraYaw = Math.PI;
+      this.systems.camera.requestInitialFacing();
       this.systems.camera.cameraFollowInitialized = true;
     } else {
       this.systems.camera.applyStandardCameraPresetForTopDownModes({ force: true });
@@ -1723,6 +1724,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.tilesetAssets.vultureTilesetTranslator?.updateIdlePreloading();
     this.systems.entityMovement.updateEntityMoveTransitions();
     this.systems.camera.updateCameraPanInertia(deltaSeconds);
+    this.systems.camera.applyInitialFacingIfReady();
     this.systems.freeMovement.update(deltaSeconds);
     // Preserve step completion and queued tile flushing before later visual updates.
     this.systems.camera.updateCamera(deltaSeconds);
@@ -1756,6 +1758,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.vultureWalls.updateIronBarsWallPlaneVisibility();
     this.systems.tileUpdates.flushPendingDarkCorridorInference();
     this.systems.camera.compensateTerminalWorldSpriteAspect();
+    this.systems.lootReachHighlight.update(timeMs);
     const shouldCollectFpsDebugStats = this.systems.fpsDiagnostics.fpsDebugDisplayVisible;
     const renderStartedAtMs = shouldCollectFpsDebugStats
       ? performance.now()

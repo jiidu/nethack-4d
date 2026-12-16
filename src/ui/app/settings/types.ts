@@ -153,6 +153,7 @@ export type ClientOptionToggleKey =
   | "manualMobileBottomSafeZoneEnabled"
   | "showVersionNotificationsOnLaunch"
   | "soundEnabled"
+  | "musicEnabled"
   | "blockAmbientOcclusion"
   | "darkCorridorWalls367"
   | "overrideNh5DarkCorridorWallTiles"

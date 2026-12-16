@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { TranslationProvider } from "./i18n";
 import App from "./ui/App";
 import "./styles/app.scss";
+import "./styles/inventory-equipment.scss";
 import "./styles/retro-terminal.scss";
 
 if (import.meta.hot) {

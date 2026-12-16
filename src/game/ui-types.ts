@@ -344,6 +344,7 @@ export type Nh3dClientOptions = {
   liveMessageLogFontScale: number;
   desktopMessageLogWindowScale: number;
   soundEnabled: boolean;
+  musicEnabled: boolean;
   blockAmbientOcclusion: boolean;
   darkCorridorWalls367: boolean;
   overrideNh5DarkCorridorWallTiles: boolean;
@@ -507,6 +508,7 @@ export const defaultNh3dClientOptions: Nh3dClientOptions = {
   liveMessageLogFontScale: 1,
   desktopMessageLogWindowScale: 1,
   soundEnabled: true,
+  musicEnabled: true,
   blockAmbientOcclusion: true,
   darkCorridorWalls367: true,
   overrideNh5DarkCorridorWallTiles: true,
@@ -1307,6 +1309,10 @@ export function normalizeNh3dClientOptions(
       typeof overrides?.soundEnabled === "boolean"
         ? overrides.soundEnabled
         : defaultNh3dClientOptions.soundEnabled,
+    musicEnabled:
+      typeof overrides?.musicEnabled === "boolean"
+        ? overrides.musicEnabled
+        : defaultNh3dClientOptions.musicEnabled,
     blockAmbientOcclusion:
       typeof overrides?.blockAmbientOcclusion === "boolean"
         ? overrides.blockAmbientOcclusion

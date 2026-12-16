@@ -4,6 +4,22 @@
 // tokens plus the few components that hard-code the old blue accent. The 3D
 // view and status colours (HP, Pw, map) are left alone.
 
+// Bundled fonts (SIL OFL, licences in src/assets/fonts): Inconsolata, an open
+// console face in the manner of Consolas, and MedievalSharp for titles.
+@font-face {
+  font-family: "NH4D Console";
+  src: url("../assets/fonts/Inconsolata.ttf") format("truetype");
+  font-weight: 200 900;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NH4D Medieval";
+  src: url("../assets/fonts/MedievalSharp.ttf") format("truetype");
+  font-display: block;
+}
+
 :root {
   --rt-bg: #000;
   --rt-fg: #c8c8c8;
@@ -11,8 +27,8 @@
   --rt-dim: #8a8a8a;
   --rt-line: #b0b0b0;
   --rt-line-dim: #5a5a5a;
-  --rt-font: "DejaVu Sans Mono", "Liberation Mono", "Cascadia Mono", Consolas,
-    "Courier New", monospace;
+  --rt-font: "NH4D Console", Consolas, "Lucida Console", "DejaVu Sans Mono",
+    monospace;
 
   --nh3d-ui-font-family: var(--rt-font);
   --nh3d-ui-panel-bg: rgba(0, 0, 0, 0.94);
@@ -162,24 +178,34 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-shadow: none !important;
-
-  &::after {
-    content: "_";
-    margin-left: 0.1em;
-    animation: rt-cursor-blink 1.1s steps(1) infinite;
-  }
 }
 
-@keyframes rt-cursor-blink {
-  50% {
-    opacity: 0;
-  }
+// Title logo (StartupLogo.tsx): a small canvas drawing scaled up with hard
+// pixels, like a mid-90s title screen. The font loads in StartupLogo.tsx.
+.nh3d-startup-title-fantasy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding-top: 0.4rem;
+  letter-spacing: 0 !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nh3d-startup-title::after {
-    animation: none;
-  }
+.nh3d-startup-logo-art {
+  display: block;
+  width: min(640px, 88vw);
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.nh3d-startup-logo-byline {
+  color: var(--rt-dim);
+  font-family: var(--rt-font);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-shadow: none !important;
 }
 
 // Variant name above the menu (e.g. "NetHack 3.6.7"): plain underlined text, no pill.
@@ -285,4 +311,64 @@ body,
   background: var(--rt-fg) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+// Loading screen (LoadingOverlay.tsx): black, with the dungeon "preparing".
+.loading {
+  background: #000 !important;
+  backdrop-filter: none !important;
+  color: var(--rt-fg) !important;
+  font-family: var(--rt-font);
+  gap: 14px !important;
+}
+
+.loading-title {
+  font-family: "NH4D Medieval", var(--rt-font);
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  color: #d9a636;
+  text-shadow:
+    3px 3px 0 #3a0303,
+    0 0 18px rgba(168, 34, 26, 0.55);
+}
+
+.loading-flavor {
+  min-height: 1.4em;
+  color: var(--rt-bright);
+  font-size: 1.1rem;
+  animation: loading-flavor-in 400ms ease-out;
+}
+
+.loading-ellipsis::after {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: loading-ellipsis 1.2s steps(4) infinite;
+}
+
+.loading-subtitle {
+  color: var(--rt-dim);
+  font-size: 0.8rem !important;
+  margin-top: 6px !important;
+}
+
+@keyframes loading-flavor-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes loading-ellipsis {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-flavor,
+  .loading-ellipsis::after {
+    animation: none;
+  }
 }

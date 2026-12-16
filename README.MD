@@ -38,7 +38,7 @@ In its original form NetHack is played in a text terminal. The map is drawn with
 
 The shopkeeper Izchak in the Minetown lighting shop is named in memory of Izchak Miller, one of NetHack's original developers.
 
-NetHack 4D runs the real NetHack game: the client offers NetHack 3.6.7, NetHack 5.0 and SLASH'EM.
+NetHack 4D runs the real NetHack game: the start menu offers NetHack 3.6.7 and SLASH'EM. NetHack 5.0 support is still in the code but hidden from the menu for now, while development focuses on 3.6.7.
 
 ## Credits and Origins
 

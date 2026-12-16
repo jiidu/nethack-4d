@@ -1873,6 +1873,7 @@ export function useAppModel() {
     },
     startupBackdrop: {
       startupMenuVisible,
+      musicEnabled: clientOptions.musicEnabled,
       startupBuildLabelClickCount,
       handleStartupBuildLabelClick,
       startupBuildLabelToastVisible,

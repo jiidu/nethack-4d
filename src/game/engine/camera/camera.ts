@@ -25,6 +25,7 @@ import type { TerminalRendering } from "../rendering/terminal-rendering";
 import type { TileRendering } from "../rendering/tile-rendering";
 import type { TilesetAssets } from "../rendering/tileset-assets";
 import type { TileUpdates } from "../world/tile-updates";
+import { chooseOpenFacing, yawForMapDirection } from "./initial-facing";
 
 export interface CameraDependencies {
   readonly bloodParticles: Pick<
@@ -71,6 +72,7 @@ export interface CameraDependencies {
   readonly playerMovement: Pick<
     PlayerMovement,
     "playerPos"
+    | "hasSeenPlayerPosition"
   >;
   readonly positionSelection: Pick<
     PositionSelection,
@@ -265,6 +267,51 @@ export class Camera {
   cameraPitch: number = Math.PI / 2 - 0.3;
  // Elevation above the board (0 = horizon)
   cameraYaw: number = 0;
+
+  /** Set at the start of a first-person game; see applyInitialFacingIfReady. */
+  private initialFacing: { yaw: number; deadlineMs: number } | null = null;
+
+  /** Turn away from walls once the start area has been drawn. */
+  requestInitialFacing(): void {
+    this.initialFacing = { yaw: this.cameraYaw, deadlineMs: Date.now() + 15000 };
+  }
+
+  /**
+   * Faces the longest known open run of floor from the starting square, once
+   * enough of the surroundings are known. Skipped if the player already
+   * turned the view or the area never appears.
+   */
+  applyInitialFacingIfReady(): void {
+    const pending = this.initialFacing;
+    if (!pending) return;
+    if (
+      !this.dependencies.movementInput.isFpsMode() ||
+      Date.now() > pending.deadlineMs ||
+      this.cameraYaw !== pending.yaw
+    ) {
+      this.initialFacing = null;
+      return;
+    }
+    if (!this.dependencies.playerMovement.hasSeenPlayerPosition) return;
+    const { x, y } = this.dependencies.playerMovement.playerPos;
+    const { tileMap } = this.dependencies.tileRendering;
+    let knownNeighbours = 0;
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        if ((dx || dy) && tileMap.has(`${x + dx},${y + dy}`)) knownNeighbours += 1;
+      }
+    }
+    if (knownNeighbours < 3) return;
+    const facing = chooseOpenFacing(x, y, (tileX, tileY) => {
+      const mesh = tileMap.get(`${tileX},${tileY}`);
+      if (!mesh) return "unknown";
+      return mesh.userData?.isWall === true ? "blocked" : "open";
+    });
+    this.initialFacing = null;
+    if (!facing) return;
+    this.cameraYaw = this.wrapAngle(yawForMapDirection(facing.dx, facing.dy));
+    this.clearCameraYawSnapTarget();
+  }
  // Azimuth around the board (0 = facing north)
   readonly vultureIsometricYawOffset: number = -Math.PI / 4;
 
