@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { FpsHeldWeaponTileFlipOverride } from "../shared/types";
 
-/** Shared by flat FPS, VR and the standalone calibration preview. */
+/** First-person held weapon texture. */
 export function flipHeldWeaponTexture(
   texture: THREE.CanvasTexture,
   flipState: FpsHeldWeaponTileFlipOverride,

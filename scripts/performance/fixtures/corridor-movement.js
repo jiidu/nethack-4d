@@ -10,7 +10,7 @@ window.runMovementWork = () => {
   s.engineState.playMode="fps";
   s.engineState.characterCreationConfig={runtimeVersion:"3.6.7",mode:"create"};
   s.renderPipeline.scene=new THREE.Scene();
-  s.renderPipeline.renderer={xr:{isPresenting:false},capabilities:{getMaxAnisotropy:()=>1}};
+  s.renderPipeline.renderer={capabilities:{getMaxAnisotropy:()=>1}};
   s.camera.camera=new THREE.PerspectiveCamera();
   s.playerMovement.hasSeenPlayerPosition=true;
   const atlas=document.createElement("canvas");atlas.width=1280;atlas.height=1248;

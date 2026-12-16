@@ -11,7 +11,6 @@ import {
   supportedLocaleOptions,
   t
 } from "../shared/translations";
-import { isQuestApk } from "../../../quest/webxr/host";
 
 /** Ordered option descriptors and tabs with module-time labels and catalog choices. */
 export const clientOptionsConfig: ClientOption[] = [
@@ -683,21 +682,19 @@ export const clientOptionsConfig: ClientOption[] = [
         .description,
     type: "boolean",
   },
-  { key: "group-vr", label: t.webxr.groupLabel, type: "group" },
 ];
 
 export const clientOptionsDefaultTabId: ClientOptionsTabId = "display";
-export const resolveClientOptionsDefaultTabId = (): ClientOptionsTabId => isQuestApk() ? "vr" : clientOptionsDefaultTabId;
+export const resolveClientOptionsDefaultTabId = (): ClientOptionsTabId => clientOptionsDefaultTabId;
 
 export const clientOptionsTabs: ClientOptionsTab[] = [
-  { id: "vr", label: t.webxr.vrTabLabel, description: t.webxr.vrTabDescription, groupKey: "group-vr" },
   {
     id: "display",
     label: t.clientOptions.tabs.display.label,
     description: t.clientOptions.tabs.display.description,
     groupKey: "group-interface",
   },
-  { id: "buttons", label: t.webxr.buttonsTabLabel, description: t.webxr.buttonsTabDescription, groupKey: "group-buttons" },
+  { id: "buttons", label: t.actionCustomization.buttonsTabLabel, description: t.actionCustomization.buttonsTabDescription, groupKey: "group-buttons" },
   {
     id: "controls",
     label: t.clientOptions.tabs.controls.label,
@@ -753,10 +750,6 @@ export function getClientOptionsForGroup(groupKey: string): ClientOption[] {
     if (currentGroupKey === groupKey) {
       options.push(option);
     }
-  }
-  if (groupKey === "group-vr") {
-    const view = clientOptionsConfig.find(option => option.key === "fpsMode");
-    if (view) options.unshift(view);
   }
   return options;
 }

@@ -1469,9 +1469,9 @@ export class ControllerGameplay {
     }
   }
 
-  updateControllerInput(deltaSeconds: number, enabled = true): void {
+  updateControllerInput(deltaSeconds: number): void {
     if (
-      !enabled || this.dependencies.engineState.clientOptions.controllerEnabled !== true
+      this.dependencies.engineState.clientOptions.controllerEnabled !== true
     ) {
       this.controllerPreviousActionState =
         createControllerBooleanActionMap(false);

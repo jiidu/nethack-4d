@@ -66,7 +66,7 @@ function fixture() {
   };
 }
 
-describe("immersive FPS context target", () => {
+describe("FPS context target", () => {
   it("keeps an explicit ray target through updates and probes instead of following the head crosshair", () => {
     const f = fixture();
 

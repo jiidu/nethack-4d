@@ -838,7 +838,7 @@ export class TileMaterials {
         this.dependencies.wallOverlays.disposeVultureWallPlaneOverlay(mesh);
         this.dependencies.wallOverlays.disposeVultureDoorPlaneOverlay(mesh);
         // Every face uses the same opaque material. A material array makes
-        // Three submit all six box groups separately, including in each XR eye.
+        // Three submit all six box groups separately.
         mesh.material = solidWallMaterial;
       } else {
         this.dependencies.wallOverlays.disposeIronBarsWallPlaneOverlay(mesh);

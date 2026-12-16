@@ -45,7 +45,7 @@ The NetHack 5 glyph catalog was regenerated from the new artifacts.
 - Both public artifacts are byte-identical to the WSL package build outputs.
 
 This validates saves created by the updated runtime, not migration of older
-saves. Browser and headset interaction were not tested. The all-variant glyph
+saves. Browser interaction was not tested. The all-variant glyph
 check stalled while initializing the unchanged 3.6.7 runtime and was stopped;
 NetHack 5 was checked directly instead.
 

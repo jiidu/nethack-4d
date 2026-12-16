@@ -9,7 +9,6 @@ import {
   registerDebugHelpers
 } from "../../../app";
 import type * as React from "react";
-import { isWebXrHost } from "../../../quest/webxr/host";
 
 export interface UseEngineLifecycleDependencies {
   readonly canvasRootRef: React.MutableRefObject<HTMLDivElement | null>;
@@ -19,7 +18,7 @@ export interface UseEngineLifecycleDependencies {
   readonly setEngineController: (controller: Nethack3DEngineController | null) => void;
 }
 
-/** The XR front end and game share a renderer and immersive session. */
+/** Creates and disposes the game engine for the selected character. */
 export function useEngineLifecycle(dependencies: UseEngineLifecycleDependencies) {
   const {
     canvasRootRef,
@@ -39,31 +38,18 @@ export function useEngineLifecycle(dependencies: UseEngineLifecycleDependencies)
   useEffect(() => {
     if (!canvasRootRef.current) return;
     if (live.current?.config === characterCreationConfig) return;
-    if (live.current && !characterCreationConfig && isWebXrHost()) {
-      live.current.engine.returnToStartupMenu();
-      live.current.config = null;
-      setEngineController(null);
-      return;
-    }
-    if (live.current && !live.current.config && characterCreationConfig) {
-      live.current.engine.startGame(characterCreationConfig, clientOptions);
-      live.current.config = characterCreationConfig;
-      setEngineController(live.current.engine);
-      return;
-    }
     live.current?.engine.dispose();
     live.current = null;
     setEngineController(null);
-    if (!characterCreationConfig && !isWebXrHost()) return;
+    if (!characterCreationConfig) return;
     const engine = new Nethack3DEngine({
       mountElement: canvasRootRef.current,
       uiAdapter: adapter,
-      characterCreationConfig: characterCreationConfig ?? undefined,
-      startupOnly: !characterCreationConfig,
+      characterCreationConfig: characterCreationConfig,
       clientOptions,
     });
     live.current = { engine, config: characterCreationConfig };
-    if (characterCreationConfig) setEngineController(engine);
+    setEngineController(engine);
     registerDebugHelpers(engine);
   }, [adapter, characterCreationConfig, setEngineController]);
 

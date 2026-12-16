@@ -35,13 +35,6 @@ export interface InventoryContextMenuProps {
   inventoryDropActionButtonRef: React.MutableRefObject<HTMLButtonElement | null>;
 }
 
-export function shouldOpenInventoryDropTypeMenuOnHover(
-  _documentElement: Pick<HTMLElement, "classList"> | null =
-    typeof document === "undefined" ? null : document.documentElement,
-): boolean {
-  return true;
-}
-
 export function InventoryContextMenu({
   resolveInventoryContextNavigationDirection,
   moveInventoryContextMenuActionFocus,
@@ -66,7 +59,7 @@ export function InventoryContextMenu({
   inventoryDropTypeHoldStateRef,
   inventoryDropActionButtonRef,
 }: InventoryContextMenuProps) {
-  const openDropTypeMenuOnHover = shouldOpenInventoryDropTypeMenuOnHover();
+  const openDropTypeMenuOnHover = true;
   return (
     <AnimatedDialog
       className="nh3d-context-menu nh3d-inventory-context-menu nh3d-overflow-glow-frame"

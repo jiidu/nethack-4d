@@ -141,22 +141,6 @@ export class TileUpdates {
 
   tileFlushScheduled: boolean = false;
   private tileFlushGeneration = 0;
-  private xrFlushPending = false;
-
-  private get xrPresenting(): boolean {
-    return this.dependencies.renderPipeline?.renderer?.xr?.isPresenting === true;
-  }
-
-  /** XR owns its visual-work budget; document RAF must not spend a second one. */
-  flushPendingTileUpdatesForFrame(): void {
-    if (this.xrPresenting) {
-      if (this.tileFlushScheduled) this.flushPendingTileUpdates();
-    } else if (this.xrFlushPending) {
-      this.xrFlushPending = false;
-      this.tileFlushScheduled = false;
-      this.schedulePendingTileFlush();
-    }
-  }
 
   private corridorInferenceDirty = false;
 
@@ -261,16 +245,11 @@ export class TileUpdates {
     if (this.tileFlushScheduled) return;
     this.tileFlushScheduled = true;
     const generation = ++this.tileFlushGeneration;
-    if (this.xrPresenting) {
-      this.xrFlushPending = true;
-      return;
-    }
     requestAnimationFrame(() => {
       // A player-position fence may already have drained this work and queued
       // another flush. Obsolete callbacks must not spend another frame budget.
       if (!this.tileFlushScheduled || generation !== this.tileFlushGeneration) return;
-      if (this.xrPresenting) this.xrFlushPending = true;
-      else this.flushPendingTileUpdates(false);
+      this.flushPendingTileUpdates(false);
     });
   }
 
@@ -463,7 +442,6 @@ export class TileUpdates {
 
   flushPendingTileUpdates(forceFullBatch: boolean = false): void {
     this.tileFlushScheduled = false;
-    this.xrFlushPending = false;
     this.tileFlushGeneration++;
 
     if (this.pendingTileFlushQueueIndex < this.pendingTileFlushQueue.length && this.pendingTileUpdates.size) {
@@ -494,9 +472,8 @@ export class TileUpdates {
     }
 
     const frameStartMs = performance.now();
-    const xrBudget = this.xrPresenting && !forceFullBatch;
-    const maxTiles = xrBudget ? 12 : this.tileFlushMaxPerFrame;
-    const budgetMs = xrBudget ? 1.5 : this.tileFlushFrameBudgetMs;
+    const maxTiles = this.tileFlushMaxPerFrame;
+    const budgetMs = this.tileFlushFrameBudgetMs;
     let processedCount = 0;
     this.dependencies.floorOcclusion.beginTileBatch();
     this.dependencies.wallGeometry.beginTileBatch();

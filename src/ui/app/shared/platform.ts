@@ -1,5 +1,4 @@
 /** Localhost detection and platform window bridges. */
-import { isQuestApk } from "../../../quest/webxr/host";
 import { t } from "./translations";
 export function isRunningOnLocalhost(): boolean {
   if (typeof window === "undefined") {
@@ -28,15 +27,6 @@ export type Nh3dWindowBridges = Window & {
 };
 
 export async function requestGameQuit(): Promise<void> {
-  if (isQuestApk()) {
-    const response = await fetch("/__xr/quit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "[]",
-    });
-    if (!response.ok) throw new Error(t.webxr.hostQuitError);
-    return;
-  }
   const bridgeWindow = window as Nh3dWindowBridges;
   const electronBridge = bridgeWindow.nh3dElectron;
   if (typeof electronBridge?.quitGame === "function") {

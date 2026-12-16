@@ -1,6 +1,6 @@
 import type { FpsHeldWeaponTileFlipOverridesByTileset } from "../shared/types";
 
-/** Per-sprite corrections authored by npm run weapon:calibrate; shared by flat FPS and VR. */
+/** Per-sprite corrections for the first-person held weapon. */
 export const authoredHeldWeaponTileFlips: FpsHeldWeaponTileFlipOverridesByTileset = {
   "assets/slashem/Absurd.png": {
     "679": {

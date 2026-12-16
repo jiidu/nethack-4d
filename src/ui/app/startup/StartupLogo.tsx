@@ -66,7 +66,7 @@ const logoLayers = [
                                                                       `
 ];
 
-// Preserve desktop's original spacing, but give VR the visible art's bounds.
+// Preserve the original spacing while measuring the visible art's bounds.
 const logoLayouts = logoLayers.map(logo => {
   const rows = logo.split("\n");
   const ink = rows.filter(row => row.trim().length > 0);

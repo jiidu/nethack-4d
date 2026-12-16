@@ -104,8 +104,7 @@ export type ClientOptionsTabId =
   | "combat"
   | "compatibility"
   | "updates"
-  | "saves"
-  | "vr";
+  | "saves";
 
 export type ClientOptionsTab = {
   id: ClientOptionsTabId;

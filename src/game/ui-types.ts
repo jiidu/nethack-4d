@@ -290,7 +290,6 @@ export type TilesetWeaponSpriteFlipXByTileset = Record<string, boolean>;
 export type Nh3dClientOptions = {
   locale: SupportedLocale;
   fpsMode: boolean;
-  vrPassthrough: boolean;
   fpsFov: number;
   fpsLookSensitivityX: number;
   fpsLookSensitivityY: number;
@@ -449,7 +448,6 @@ const isMobile = window.matchMedia("(pointer: coarse)");
 export const defaultNh3dClientOptions: Nh3dClientOptions = {
   locale: resolveSystemLocale(),
   fpsMode: false,
-  vrPassthrough: false,
   fpsFov: isMobilePortrait.matches ? 95 : 62,
   fpsLookSensitivityX: isMobile.matches ? 1.5 : 1,
   fpsLookSensitivityY: isMobile.matches ? 1.5 : 1,
@@ -1144,7 +1142,6 @@ export function normalizeNh3dClientOptions(
         : resolveDefaultNh3dTilesetWeaponSpriteFlipX(tilesetPath);
   return {
     locale,
-    vrPassthrough: typeof overrides?.vrPassthrough === "boolean" ? overrides.vrPassthrough : false,
     fpsMode: constrainFpsModeForTilesetMode(
       typeof overrides?.fpsMode === "boolean"
         ? overrides.fpsMode
@@ -1393,9 +1390,6 @@ export interface Nethack3DEngineUIAdapter {
 export interface Nethack3DEngineController {
   dispose(): void;
   sendInput(input: string): void;
-  activateQuestTile(x: number, y: number, secondary?: boolean): boolean;
-  runQuestDirection(direction: string): void;
-  attackQuestDirection(dx: number, dy: number, hand: "left" | "right"): boolean;
   chooseDirection(directionKey: string): void;
   confirmActiveDirectionQuestion(): void;
   chooseQuestionChoice(choice: string): void;
@@ -1441,8 +1435,6 @@ export interface Nethack3DEngineController {
 }
 
 export interface Nethack3DEngineOptions {
-  /** Keep the XR renderer alive on the front end without starting a game worker. */
-  startupOnly?: boolean;
   mountElement?: HTMLElement | null;
   uiAdapter: Nethack3DEngineUIAdapter;
   characterCreationConfig?: CharacterCreationConfig;

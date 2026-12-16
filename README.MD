@@ -16,6 +16,10 @@ This is an early work in progress. The game currently plays like NetHack 3D, the
 - [ ] Continuous time in the game engine
 - [ ] Free, tileless movement
 
+## Supported Platforms
+
+Desktop computers (Linux, Windows and macOS) are the priority during development. Other platforms inherited from NetHack 3D, such as Android and mobile browsers, may still work but are not actively tested.
+
 ## Credits and Origins
 
 NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4, which provides the 3D client, interface and engine integration. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
@@ -26,7 +30,7 @@ The rest of this README comes from NetHack 3D and describes the features this pr
 
 ## About NetHack 3D
 
-Classic NetHack, presented as an interactive 3D dungeon. Play from above, step inside in first person, use an authentic terminal view, or explore in virtual reality on Meta Quest. The original NetHack game rules and depth are preserved.
+Classic NetHack, presented as an interactive 3D dungeon. Play from above, step inside in first person, or use an authentic terminal view. The original NetHack game rules and depth are preserved.
 
 **[Play NetHack 3D in your browser](https://jamesiv4.github.io/nethack-3d/) · [Download NetHack 3D](https://github.com/JamesIV4/nethack-3d/releases/latest)**
 
@@ -34,17 +38,15 @@ Classic NetHack, presented as an interactive 3D dungeon. Play from above, step i
 
 [Privacy Policy](https://jamesiv4.github.io/nethack-3d/privacy.html)
 
-## New in 1.6.0: The VR Update
+## New in 1.6.0
 
-Standalone Quest VR, up to **40% better GPU performance**, customizable hotbars, and two new tilesets headline this release. DuskHack and Geoduck join the built-in artwork, and NetHack 5 players can start without possessions in **Pauper Mode**. Greatly improved communcation between the internal NetHack builds and the 3D client, allowing for smoother, more responsive gameplay. Sounds now preload during loading, alongside improvements to inventory prompts, terrain updates, and Vulture rendering.
+Up to **40% better GPU performance**, customizable hotbars, and two new tilesets headline this release. DuskHack and Geoduck join the built-in artwork, and NetHack 5 players can start without possessions in **Pauper Mode**. Greatly improved communcation between the internal NetHack builds and the 3D client, allowing for smoother, more responsive gameplay. Sounds now preload during loading, alongside improvements to inventory prompts, terrain updates, and Vulture rendering.
 
 ## Get the Game
 
-### Windows, macOS, Android and Meta Quest
+### Windows, macOS and Android
 
-Choose your platform's package from the [Releases page](https://github.com/JamesIV4/nethack-3d/releases/latest). Windows builds include an x64 installer and portable app; the legacy 32-bit portable package is no longer produced. Android and Quest have separate APKs: choose `NetHack 3D <version> Quest.apk` for standalone VR.
-
-The Quest APK bundles the game and its VR host for offline play, without a PC, remote game server, or separate browser installation. Sideload it using your usual Quest installation workflow.
+Choose your platform's package from the [Releases page](https://github.com/JamesIV4/nethack-3d/releases/latest). Windows builds include an x64 installer and portable app; the legacy 32-bit portable package is no longer produced.
 
 Note: The macOS desktop build is packaged as an unsigned DMG from GitHub Actions.
 On first launch, macOS may ask you to right-click the app and choose `Open`.
@@ -71,14 +73,6 @@ Launch it from your Home Screen for a web app fullscreen experience.
 | Overhead 3D           | Survey the dungeon, pan and rotate the camera, and zoom from individual tiles to a whole-level overview.        |
 | First person          | Explore from inside the dungeon with mouse, touch, or controller input.                                         |
 | Terminal              | Play in a crisp, zoomable grid with the active game's native characters, colors, symbol sets, and highlighting. |
-| Quest tabletop VR     | View the dungeon as a board you can move, tilt, scale, and pan with tracked controllers.                        |
-| Quest first-person VR | Step into a room-scale dungeon with tracked controllers, snap turning, and adjustable world scale.              |
-
-### A Complete VR Interface
-
-Use tracked controllers to move, run, search, select tiles, and open context actions. Inventory, messages, status, minimap, menus, and prompts appear on floating panels you can reposition. A movable virtual keyboard handles names and text entry, while a collapsible hotbar keeps your chosen commands close by.
-
-Adjust tabletop area and tilt, first-person world scale, render resolution, and instant or animated movement. Recenter through the game or headset controls. Animated controller models and equipped-weapon visuals bring your hands into first-person play; the app also restores immersive mode after an interruption.
 
 ### Graphics to Suit Your Game
 
@@ -95,7 +89,7 @@ Choose **NetHack 5.0**, **NetHack 3.6.7**, or **Slash'Em**, with separate saves 
 - **Keyboard and mouse:** classic commands, extended-command autocomplete, clickable dungeon targets, and inventory context actions.
 - **Controller:** radial action menus and movement confirmation for careful navigation from the couch.
 - **Touch:** tap/swipe movement, quick actions, a mobile message log, and first-person look/run gestures.
-- **Custom hotbars:** independently configure desktop, mobile/VR, and Menu / Actions layouts in **Options → Hotbar**. Search commands, add or remove buttons, reorder them, or restore defaults. Layouts save immediately.
+- **Custom hotbars:** independently configure desktop, mobile, and Menu / Actions layouts in **Options → Hotbar**. Search commands, add or remove buttons, reorder them, or restore defaults. Layouts save immediately.
 
 ### Artwork and Custom Tilesets
 
@@ -147,12 +141,6 @@ Dynamic lighting surrounds the player, while defeated monsters can shatter into 
 2. `npm run dev`
 3. Open `http://localhost:5173/`
 
-### Quest Development
-
-The [Quest WebXR build and development guide](docs/quest-webxr-runtime.md) covers prerequisites, controller mappings, signing, and device checks. Run `npm run quest:webxr:wired` to test with Quest Link. For a standalone debug APK, install the documented Android/JDK tools, run `npm ci`, then `npm run quest:webxr:apk -- --debug`. The build downloads and verifies its pinned Meta SDK and patched GeckoView dependencies; no Firefox source build or private signing key is needed.
-
-The earlier [Quest UI prototype](docs/quest-vr-plan.md), [stereo experiment](docs/quest-stereo-vr.md), and [legacy wired preview](docs/quest-wired-development.md) remain available for reference. Use the WebXR workflow above for the current VR implementation.
-
 ## Scripts
 
 ### Development and Checks
@@ -180,14 +168,11 @@ On Windows, AppImage packaging builds the web assets with Windows Node, then syn
 
 Set `NH3D_SKIP_ELECTRON_BUILD=1` only when `dist/` already contains a current Electron build. `NH3D_ELECTRON_OUTPUT_DIR` changes the Windows artifact destination. The combined release scripts retain their shared-build and parallel packaging behavior. `NH3D_APPIMAGE_PREPARE_ONLY=1` stages the current build and dependencies; `NH3D_APPIMAGE_SKIP_PREPARE=1` packages that existing staged snapshot. An interrupted process may leave a workspace `lock` directory; remove that empty directory only after confirming no AppImage build is running.
 
-### Android and Quest Packages
+### Android Packages
 
 - `npm run android:add` - Create the native Android project with Capacitor (run once).
 - `npm run android:sync` - Build web assets and sync them into the Android project.
 - `npm run android:release` - Build web assets, sync Android, and create a signed release APK without opening Android Studio. Output: `release/NetHack 3D <version> Android.apk`.
-- `npm run quest:webxr:setup` - Download and verify the pinned Quest runtime dependencies, or restore them from the external cache.
-- `npm run quest:webxr:apk -- --debug` - Build and verify a standalone Quest debug APK using the generated Android debug key. Omit `--debug` for a signed release using your own signing configuration; each signed build automatically increments its Meta upload version code while keeping the `package.json` display version. The stable output is `quest/build/outputs/apk/nethack3d-vr.apk`, with a versioned copy under `release/`; `quest:webxr:publish-apk` verifies and copies an existing build without incrementing it. See [version counter and machine-transfer instructions](docs/quest-webxr-runtime.md#automatic-upload-version-codes).
-- `npm run quest:apk` - Build the legacy Quest app and copy it to `release/NetHack 3D <version> Quest Legacy.apk`.
 - `npm run android:open` - Open the Android project in Android Studio.
 - `npm run android:sync` followed by `npx cap run android` - Build and sync web assets, then run on a connected Android device/emulator.
 

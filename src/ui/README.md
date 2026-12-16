@@ -21,8 +21,6 @@ The store retains references for unchanged primitive HUD snapshots and ordered m
 
 ## Ownership rules
 
-On WebXR hosts, `use-engine-lifecycle` creates a startup-only engine before character selection. It promotes that same engine with `startGame` and returns it with `returnToStartupMenu`, preserving the renderer and immersive session. The front end never starts a game worker until a character configuration is selected. Desktop/mobile browser lifecycle remains tied to that configuration.
-
 - Keep `App.tsx` and its composition layer focused on wiring. Add behavior to a feature owner and pass the exact dependencies that it consumes.
 - Keep hooks unconditional and preserve their order. Some feature hooks have separate state, derivation and effect sites because other features run between them. Combining those sites can change event-listener priority and layout-effect timing.
 - Preserve dependency-array semantics and callback identities. A dependency getter supports an existing deferred closure read; it does not make an eager read safe before initialization.
@@ -112,10 +110,7 @@ which owns focus after its contents mount, text keyboard hints, IME-safe Enter,
 Escape, labels and actions. Customize it with `className` and
 `inputClassName`; retain the `data-nh3d-text-entry` marker so generic
 question navigation does not move focus to a button. Startup and settings fields
-remain inside their existing form dialogs. The native Quest keyboard handles new
-editor focus centrally in `scripts/quest/webxr/patch-keyboard.mjs`, including
-asynchronous prompts without a pointer gesture; duplicate focus and content
-notifications must not reopen a keyboard dismissed with Close/B.
+remain inside their existing form dialogs.
 
 For dialog changes, check open, close, Escape, Enter and focus restoration in the browser. Inventory changes also need row activation, context actions, drop amount and scroll checks. Status/layout changes need the desktop and mobile presentation. Controller changes need release/neutral behavior and dialog priority, beyond merely rendering the buttons.
 
@@ -127,7 +122,7 @@ command dispatch), and `app/settings/ActionLayoutSettings.tsx` (search, ordering
 add/remove, restore). It uses the existing resolved runtime command list from
 `use-command-actions`, including compatibility commands. Settings are saved
 immediately under `nh3d-action-layout-v1`, separately from client-option drafts.
-Mobile/VR, desktop, and the action sheet retain separate default layouts. The
+Mobile, desktop, and the action sheet retain separate default layouts. The
 Hotbar category is the second options tab. Action labels use title case without
 changing command IDs, and unbroken labels shrink to 8px before emergency wrapping.
 `use-hotbar-height` tracks the wrapped portrait bar so nearby overlays remain

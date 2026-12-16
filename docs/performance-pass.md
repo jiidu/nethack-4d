@@ -1,6 +1,6 @@
-# Performance pass: VR branch
+# Performance pass
 
-Baseline: `vr-v2` at `1be3ffeae1ae02263c05fb627121c54ca6db4f8f`, September 15, 2026.
+Baseline: `1be3ffeae1ae02263c05fb627121c54ca6db4f8f`, September 15, 2026.
 
 ## Changes
 
@@ -17,7 +17,7 @@ Baseline: `vr-v2` at `1be3ffeae1ae02263c05fb627121c54ca6db4f8f`, September 15, 2
 
 ## Measurements
 
-Measured in desktop Edge using the local Vite server. These are bounded fixtures, not whole-game FPS measurements or physical Android/Quest measurements. The blood fixture uses the actual rasterizer, compatibility branches, vignette shader and WebGL renderer, with 120 simulation steps, 12 defeat deposits and 480 particle-impact deposits. Runs alternate baseline/current/current/baseline. CPU times below are totals per run.
+Measured in desktop Edge using the local Vite server. These are bounded fixtures, not whole-game FPS measurements or physical Android measurements. The blood fixture uses the actual rasterizer, compatibility branches, vignette shader and WebGL renderer, with 120 simulation steps, 12 defeat deposits and 480 particle-impact deposits. Runs alternate baseline/current/current/baseline. CPU times below are totals per run.
 
 | Measurement | Original | Updated |
 | --- | ---: | ---: |
@@ -62,10 +62,10 @@ npm.cmd test
 
 The WSL reference checkout at `/home/james/Repos/forked/neth4ck-monorepo` was inspected read-only. `packages/wasm-367/NetHack/win/shim/winshim.c` confirms the tracked monster/attack IDs and mixed pointer/value status ABI; `src/mapglyph.c` confirms that tile position, object piles, hallucination and runtime display options participate in glyph presentation. Those live queries and callback contracts remain intact. No WSL or generated runtime changes are required by this pass.
 
-The regression suite covers input and callback lifecycle, world/under-player refresh, status/reconnect ordering, resource ownership, blood snapshots, new cache invalidation cases and WebXR frame behavior. Build and package validation remain user-run under repository guidance.
+The regression suite covers input and callback lifecycle, world/under-player refresh, status/reconnect ordering, resource ownership, blood snapshots and new cache invalidation cases. Build and package validation remain user-run under repository guidance.
 
 Browser checks exercised NetHack 3.6.7, NetHack 5.0's tutorial and SLASH'EM startup, map/status updates, movement, inventory where populated, and return-to-menu teardown. Additional checks covered direction cancellation without consuming a turn, far-look cursor/cancel followed by movement, under-player pickup, legacy SLASH'EM stack drop/pickup, an observed monster death, and tiles → first-person → terminal → tiles transitions. Original display preferences were restored afterward.
 
 The browser recorded the expected localhost FMOD copy-mode warning and one `WrongDocumentError` pointer-lock rejection during the automated mode/focus checks. Gameplay and subsequent mode transitions continued; the pointer-lock owner was not changed by this pass. This is a remaining browser/device validation caveat, not a claim of an error-free pointer-lock session.
 
-Physical Android drivers, a headset and a physical controller still need device validation. In particular, verify sustained combat, texture restoration after switching display modes, alpha edges while aiming, controller neutral/release behavior and WebXR session exit/re-entry. A sudden process kill can lose the last unflushed frame of ordinary debug logs; warnings/errors and normal page lifecycle boundaries flush synchronously.
+Physical Android drivers and a physical controller still need device validation. In particular, verify sustained combat, texture restoration after switching display modes, alpha edges while aiming and controller neutral/release behavior. A sudden process kill can lose the last unflushed frame of ordinary debug logs; warnings/errors and normal page lifecycle boundaries flush synchronously.
