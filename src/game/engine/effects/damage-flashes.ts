@@ -162,11 +162,12 @@ export class DamageFlashes {
       state.darkenFactor = darkenFactor;
     }
 
-    overlay.material.map =
+    this.setOverlayMaterialMap(
+      overlay.material,
       state.mode === "glyph_texture" && state.texture
         ? state.texture
-        : overlay.texture;
-    overlay.material.needsUpdate = true;
+        : overlay.texture,
+    );
     this.renderGlyphDamageFlash(state, 1);
   }
 
@@ -193,9 +194,8 @@ export class DamageFlashes {
       .copy(this.glyphDamageFlashWhite)
       .lerp(this.glyphDamageFlashRed, clamped);
     if (state.mode === "overlay_tint") {
-      overlay.material.map = overlay.texture;
+      this.setOverlayMaterialMap(overlay.material, overlay.texture);
       overlay.material.color.copy(this.glyphDamageFlashColor);
-      overlay.material.needsUpdate = true;
       return;
     }
 
@@ -213,9 +213,24 @@ export class DamageFlashes {
       state.darkenFactor,
     );
     state.texture.needsUpdate = true;
-    overlay.material.map = state.texture;
+    this.setOverlayMaterialMap(overlay.material, state.texture);
     overlay.material.color.copy(this.glyphDamageFlashWhite);
-    overlay.material.needsUpdate = true;
+  }
+
+  /**
+   * Swap the overlay texture, recompiling only when the map actually changes.
+   * Color and texture contents are uniforms/uploads and need no program update,
+   * so flagging the material every frame only wasted per-frame program checks.
+   */
+  setOverlayMaterialMap(
+    material: THREE.MeshBasicMaterial,
+    map: THREE.Texture | null,
+  ): void {
+    if (material.map === map) {
+      return;
+    }
+    material.map = map;
+    material.needsUpdate = true;
   }
 
   stopGlyphDamageFlash(key: string): void {
@@ -226,9 +241,8 @@ export class DamageFlashes {
 
     const overlay = this.dependencies.glyphTextures.glyphOverlayMap.get(key);
     if (overlay) {
-      overlay.material.map = overlay.texture;
+      this.setOverlayMaterialMap(overlay.material, overlay.texture);
       overlay.material.color.copy(this.glyphDamageFlashWhite);
-      overlay.material.needsUpdate = true;
     }
 
     state.texture?.dispose();

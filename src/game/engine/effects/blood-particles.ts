@@ -48,6 +48,9 @@ export class BloodParticles {
 
   bloodMistTexture: THREE.CanvasTexture | null = null;
 
+  /** Unit plane shared by every billboard shard; never disposed per shard. */
+  readonly monsterBillboardShardGeometry: THREE.PlaneGeometry = new THREE.PlaneGeometry(1, 1);
+
   readonly bloodParticleHitLifetimeMs: number = 620;
 
   readonly bloodParticleDefeatLifetimeMs: number = 1250;
@@ -362,7 +365,6 @@ export class BloodParticles {
       particle.mesh.material.map.dispose();
     }
     particle.mesh.material.dispose();
-    particle.mesh.geometry.dispose();
   }
 
   disposeDamageParticle(index: number): void {

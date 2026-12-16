@@ -27,6 +27,7 @@ export interface BillboardShatterDependencies {
     | "monsterBillboardShardHorizontalVariance"
     | "monsterBillboardShardImpulseTowardPlayer"
     | "monsterBillboardShardLifetimeMs"
+    | "monsterBillboardShardGeometry"
     | "monsterBillboardShardMaxPieces"
     | "monsterBillboardShardParticles"
     | "monsterBillboardShardVerticalBaseSpeed"
@@ -850,8 +851,10 @@ export class BillboardShatter {
       material.opacity = 0.98;
       this.dependencies.lighting.patchMaterialForVignette(material);
 
-      const geometry = new THREE.PlaneGeometry(1, 1);
-      const shardMesh = new THREE.Mesh(geometry, material);
+      const shardMesh = new THREE.Mesh(
+        this.dependencies.bloodParticles.monsterBillboardShardGeometry,
+        material,
+      );
       shardMesh.position.copy(shardPosition);
       shardMesh.scale.set(scaleX, scaleY, 1);
       shardMesh.quaternion.copy(this.dependencies.camera.camera.quaternion);
