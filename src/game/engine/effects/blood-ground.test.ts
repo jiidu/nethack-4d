@@ -140,5 +140,7 @@ describe("ground blood preservation", () => {
     expect(hash(blood.bloodGroundPixelData!)).toBe(hash(pixels));
     expect(blood.bloodGroundDensity).not.toBe(snapshot.density);
     blood.disposeBloodGroundOverlayResources();
-  });
+    // CPU-heavy rasterization: ~6 s alone on slower machines, more under a
+    // parallel full-suite run, so the 5 s default timeout is too tight.
+  }, 30_000);
 });
