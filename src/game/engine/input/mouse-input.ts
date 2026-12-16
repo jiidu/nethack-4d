@@ -154,6 +154,7 @@ export interface MouseInputDependencies {
     | "openNormalTileContextMenuAtTarget"
     | "shouldConsumeSuppressedMapPrimaryPointerEvent"
     | "runFpsAttackPrimaryClickAction"
+    | "tryOpenFpsLootContextMenuOnPrimaryClick"
     | "tryRunFpsDoorPrimaryClickAction"
     | "tryRunFpsMeleePrimaryClickAction"
     | "tryRunFpsSelfTilePrimaryClickAction"
@@ -492,6 +493,9 @@ export class MouseInput {
         return;
       }
       if (this.dependencies.tileContextActions.tryRunFpsDoorPrimaryClickAction()) {
+        return;
+      }
+      if (this.dependencies.tileContextActions.tryOpenFpsLootContextMenuOnPrimaryClick()) {
         return;
       }
       this.dependencies.tileContextActions.runFpsAttackPrimaryClickAction();

@@ -130,3 +130,37 @@ describe("FPS left-click attack", () => {
     expect(f.dependencies.inputCommands.executeExtendedCommand).toHaveBeenCalledExactlyOnceWith("fire", true, true);
   });
 });
+
+describe("FPS left-click on items", () => {
+  it("opens the action menu for an item under the crosshair or next to the player", () => {
+    const f = fixture();
+    const openMenu = vi.spyOn(f.context, "openFpsCrosshairContextMenu").mockImplementation(() => {});
+    expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(false);
+
+    const crosshairItem = f.dependencies.tileRendering.tileMap.get("9,9")!;
+    crosshairItem.userData.isLootLikeCharacter = true;
+    expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(true);
+    expect(openMenu).toHaveBeenLastCalledWith();
+
+    crosshairItem.userData.isLootLikeCharacter = false;
+    const adjacentChest = new THREE.Mesh();
+    adjacentChest.userData.isLootLikeCharacter = true;
+    f.dependencies.tileRendering.tileMap.set("5,6", adjacentChest);
+    expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(true);
+    expect(openMenu).toHaveBeenLastCalledWith({ x: 5, y: 6 });
+  });
+
+  it("leaves monsters standing on items and the player's own tile to the attack", () => {
+    const f = fixture();
+    const openMenu = vi.spyOn(f.context, "openFpsCrosshairContextMenu").mockImplementation(() => {});
+    vi.mocked(f.dependencies.pointerTargeting.getTileUnderFpsCrosshair).mockReturnValue({
+      key: "4,6", x: 4, y: 6, mesh: f.dependencies.tileRendering.tileMap.get("4,6")!,
+    } as never);
+    const adjacentItem = new THREE.Mesh();
+    adjacentItem.userData.isLootLikeCharacter = true;
+    f.dependencies.tileRendering.tileMap.set("5,6", adjacentItem);
+    f.dependencies.entityBillboards.monsterBillboards.set("5,6", new THREE.Sprite());
+    expect(f.context.tryOpenFpsLootContextMenuOnPrimaryClick()).toBe(false);
+    expect(openMenu).not.toHaveBeenCalled();
+  });
+});

@@ -681,6 +681,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.promptDialogs.pendingInventoryDialog = false;
     this.systems.promptDialogs.pendingInventoryDialogOptions = null;
     this.systems.promptDialogs.inventoryRefreshInFlight = false;
+    this.systems.promptDialogs.deferredInventoryRefreshPending = false;
     this.systems.promptDialogs.pendingStartupInventoryRefresh = true;
     this.systems.promptDialogs.pendingStartupInventoryRefreshEarliestAtMs =
       Date.now() + this.systems.promptDialogs.startupInventoryRefreshDelayMs;
@@ -738,7 +739,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
       // this.addGameMessage("Local NetHack runtime started");
       if (this.systems.movementInput.isFpsMode()) {
         this.systems.engineMessages.addGameMessage(
-          "WASD or arrow keys move, left-click attacks, right-click opens actions, F searches.",
+          "WASD or arrow keys move, left-click attacks or opens items, right-click opens actions, F searches.",
         );
       }
       this.systems.promptDialogs.setLoadingVisible(false);

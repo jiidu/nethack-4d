@@ -20,6 +20,26 @@ This is an early work in progress. The game currently plays like NetHack 3D, the
 
 Desktop computers (Linux, Windows and macOS) are the priority during development. Other platforms inherited from NetHack 3D, such as Android and mobile browsers, may still work but are not actively tested.
 
+## About NetHack
+
+[NetHack](https://www.nethack.org/) is a single-player dungeon exploration game, one of the oldest and best-known roguelikes. The player picks a role, such as Valkyrie, Wizard or Samurai, along with a race and alignment, and descends through the randomly generated levels of the Dungeons of Doom. The goal is to find the Amulet of Yendor in the depths of Gehennom, carry it back up and offer it to their god to ascend to demigodhood.
+
+The game is known for its depth. Almost every item, monster and dungeon feature can interact with the others, and the game anticipates a remarkable number of unusual player actions, which gave rise to the community saying "The DevTeam thinks of everything." Death is permanent: a fallen character cannot be restored, and every game starts over with a new dungeon.
+
+In its original form NetHack is played in a text terminal. The map is drawn with ASCII characters: `@` is the player, letters are monsters, and symbols such as `#`, `.` and `+` mark corridors, floors and doors. Tile-based graphical interfaces arrived later, but the terminal remains the classic way to play.
+
+### History
+
+- **Rogue (1980):** Michael Toy, Glenn Wichman and Ken Arnold created Rogue, which gave the whole genre its name.
+- **Hack (1982):** Jay Fenlason and fellow students wrote Hack, inspired by Rogue. Andries Brouwer later expanded it considerably and distributed it over Usenet.
+- **NetHack 1.0 (1987):** Mike Stephenson, Izchak Miller and Janet Walz released NetHack, based on Hack. The "Net" in the name refers to development over the internet: contributors around the world collaborated through Usenet. The group became known as the NetHack DevTeam.
+- **NetHack 3.x:** The 3.0 series (1989) brought the game its familiar shape. Version 3.4.3 (2003) stayed current for over a decade and became the version many players learned on. Version 3.6.0 (2015) restarted active development, and 3.6.7 (2023) is the final 3.6 release.
+- **Open source and variants:** NetHack has always been distributed as source code under the NetHack General Public License. That has produced many variants, such as SLASH'EM, which adds roles, monsters and items.
+
+The shopkeeper Izchak in the Minetown lighting shop is named in memory of Izchak Miller, one of NetHack's original developers.
+
+NetHack 4D runs the real NetHack game: the client offers NetHack 3.6.7, NetHack 5.0 and SLASH'EM.
+
 ## Credits and Origins
 
 NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4, which provides the 3D client, interface and engine integration. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.

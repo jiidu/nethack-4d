@@ -107,6 +107,13 @@ export class PromptDialogs {
 
   inventoryRefreshInFlight: boolean = false;
 
+  /**
+   * An inventory change arrived while a refresh could not be sent (question,
+   * dialog or another refresh in flight). Retried each frame so the held
+   * weapon and inventory never stay stale, e.g. after a weapon breaks.
+   */
+  deferredInventoryRefreshPending: boolean = false;
+
   pendingStartupInventoryRefresh: boolean = false;
 
   pendingStartupInventoryRefreshEarliestAtMs: number = 0;
@@ -353,9 +360,13 @@ export class PromptDialogs {
       this.isInfoDialogVisible ||
       this.dependencies.gameOver.gameOverState.active
     ) {
+      if (reason !== "game-start") {
+        this.deferredInventoryRefreshPending = true;
+      }
       return false;
     }
     console.log(`Requesting silent inventory refresh (${reason})...`);
+    this.deferredInventoryRefreshPending = false;
     this.inventoryRefreshInFlight = true;
     this.pendingInventoryDialog = false;
     this.pendingInventoryDialogOptions = null;
@@ -385,6 +396,9 @@ export class PromptDialogs {
 
   maybeRequestPendingStartupInventoryRefresh(): void {
     if (!this.pendingStartupInventoryRefresh) {
+      if (this.deferredInventoryRefreshPending && !this.infoMenuBlockingActive) {
+        this.requestSilentInventoryRefresh("deferred-inventory-update");
+      }
       return;
     }
     if (this.hasInventorySnapshot()) {
