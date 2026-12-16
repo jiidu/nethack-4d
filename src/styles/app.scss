@@ -1543,8 +1543,9 @@ canvas {
 }
 
 .nh3d-build-version-label {
+  // Bottom-right during play: the bottom-left holds the Character/Inventory buttons.
   position: fixed;
-  left: var(--nh3d-modal-safe-left-inset);
+  right: var(--nh3d-modal-safe-right-inset);
   bottom: var(--nh3d-modal-safe-bottom-inset);
   z-index: 1998;
   font-family: var(--nh3d-ui-font-family, "Courier New", monospace);

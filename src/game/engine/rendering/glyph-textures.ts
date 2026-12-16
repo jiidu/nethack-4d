@@ -22,6 +22,9 @@ import type { TilesetAssets } from "./tileset-assets";
 import type { VultureProjection } from "./vulture-projection";
 import type { VultureProjectionDebug } from "../diagnostics/vulture-projection-debug";
 
+/** Per-channel distance from the solid chroma key still treated as background. */
+export const TILESET_SOLID_CHROMA_KEY_TOLERANCE = 3;
+
 export interface GlyphTexturesDependencies {
   readonly engineState: Pick<
     EngineState,
@@ -598,11 +601,16 @@ export class GlyphTextures {
     }
     const imageData = context.getImageData(0, 0, tileSize, tileHeight);
     const data = imageData.data;
+    // Browsers colour-manage atlases that carry cHRM/iCCP colour metadata (the
+    // built-in 3.6 Nevanda and Absurdly Evil do), which shifts scattered
+    // background pixels by a step or two. An exact match left those visible as
+    // an opaque speckled "net" around sprites and in their death shards.
+    const tolerance = TILESET_SOLID_CHROMA_KEY_TOLERANCE;
     for (let i = 0; i < data.length; i += 4) {
       if (
-        data[i] === solidColor.r &&
-        data[i + 1] === solidColor.g &&
-        data[i + 2] === solidColor.b
+        Math.abs(data[i] - solidColor.r) <= tolerance &&
+        Math.abs(data[i + 1] - solidColor.g) <= tolerance &&
+        Math.abs(data[i + 2] - solidColor.b) <= tolerance
       ) {
         data[i + 3] = 0;
       }

@@ -98,3 +98,21 @@ describe("rectangular entity sprite aspect", () => {
     sprite.material.dispose(); texture.dispose(); billboards.fpsPitchLockedBillboardGeometry.dispose();
   });
 });
+
+describe("solid chroma key", () => {
+  it("clears colour-managed near-key background pixels but keeps sprite colours", () => {
+    const { textures } = fixture(4, 1);
+    // Key #466d6c; browsers shift colour-managed atlases (cHRM/iCCP) by a step or two.
+    const pixels = new Uint8ClampedArray([
+      0x46, 0x6d, 0x6c, 255, // exact key
+      0x47, 0x6c, 0x6d, 255, // shifted by one: was left as visible speckle
+      0x49, 0x70, 0x69, 255, // shifted by three: still background
+      0x4a, 0x6d, 0x6c, 255, // four away: treated as sprite colour
+    ]);
+    const context = { getImageData: () => ({ data: pixels }), putImageData: vi.fn() };
+    (textures as unknown as { dependencies: { engineState: { clientOptions: Record<string, unknown> } } })
+      .dependencies.engineState.clientOptions.tilesetSolidChromaKeyColorHex = "#466d6c";
+    textures.applySolidColorChromaKey(context as unknown as CanvasRenderingContext2D, 4, 1);
+    expect([pixels[3], pixels[7], pixels[11], pixels[15]]).toEqual([0, 0, 0, 255]);
+  });
+});
