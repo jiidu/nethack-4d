@@ -14,11 +14,13 @@ import {
 import {
   normalizeStartupCreateCharacterSelection
 } from "../../../game/helpers/startup-character-constraints";
+import { pickRandomNethackName } from "./nethack-names";
 
 /** Runtime-specific startup character defaults, equality and canonical names. */
 export type StartupFlowStep = "variant" | "choose" | "create" | "random" | "resume";
 
-export const startupDefaultCharacterName = "Web_user";
+/** Picked once per launch from names familiar from NetHack (see nethack-names.ts). */
+export const startupDefaultCharacterName = pickRandomNethackName();
 
 export function createDefaultStartupCharacterPreferences(
   runtimeVersion: NethackRuntimeVersion = "3.6.7",

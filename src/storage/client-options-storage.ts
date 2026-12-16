@@ -190,6 +190,14 @@ function sanitizeStartupPreferenceText(value: unknown, maxLength: number): strin
     .slice(0, maxLength);
 }
 
+/**
+ * "Web_user" was the old default name. Saved preferences that still carry it
+ * fall back to the current default, a random NetHack name.
+ */
+function dropLegacyDefaultCharacterName(name: string): string {
+  return name.toLowerCase() === "web_user" ? "" : name;
+}
+
 function normalizePersistedStartupCharacterPreferences(
   rawValue: unknown,
 ): StartupCharacterPreferences | null {
@@ -198,8 +206,12 @@ function normalizePersistedStartupCharacterPreferences(
   }
   const value = rawValue as Partial<StartupCharacterPreferences>;
   return {
-    randomName: sanitizeStartupPreferenceText(value.randomName, 30),
-    createName: sanitizeStartupPreferenceText(value.createName, 30),
+    randomName: dropLegacyDefaultCharacterName(
+      sanitizeStartupPreferenceText(value.randomName, 30),
+    ),
+    createName: dropLegacyDefaultCharacterName(
+      sanitizeStartupPreferenceText(value.createName, 30),
+    ),
     createRole: sanitizeStartupPreferenceText(value.createRole, 30),
     createRace: sanitizeStartupPreferenceText(value.createRace, 30),
     createGender: sanitizeStartupPreferenceText(value.createGender, 30),

@@ -148,6 +148,10 @@ In first person (not terminal mode), unshifted WASD and arrow keys do not send N
 - `Camera.updateCamera` uses `playerPos + offset` as the FPS eye position. The step transition still runs so its completion bookkeeping (pending tile flush) is unchanged.
 - Shifted directions, hjkl and numpad keep NetHack's own step and run behavior.
 
+### FPS Left-Click On Items
+
+`MouseInput.handleMouseDown` tries `TileContextActions.tryOpenFpsLootContextMenuOnPrimaryClick` after door actions and before the attack. A loot-like tile (`tileMap` `userData.isLootLikeCharacter`, no monster billboard, not the player's own tile) under the crosshair, or next to the player in the aimed direction, opens the crosshair action menu instead of a fight command. Monsters standing on items are still attacked.
+
 ## Runtime Input Broker Model
 
 ### Core Types

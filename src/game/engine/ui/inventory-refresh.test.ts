@@ -51,4 +51,27 @@ describe("silent inventory refresh dispatch", () => {
     expect(f.sendInput).not.toHaveBeenCalled();
     expect(f.gameplayInput).not.toHaveBeenCalled();
   });
+
+  it("retries a refresh blocked by a question once the question closes", () => {
+    const f = fixture();
+    f.questionMenus.isInQuestion = true;
+    expect(f.prompts.requestSilentInventoryRefresh("inventory-updated-signal")).toBe(false);
+    f.prompts.maybeRequestPendingStartupInventoryRefresh();
+    expect(f.sendInput).not.toHaveBeenCalled();
+    f.questionMenus.isInQuestion = false;
+    f.prompts.maybeRequestPendingStartupInventoryRefresh();
+    expect(f.sendInput).toHaveBeenCalledExactlyOnceWith(silentInventoryRefreshCommand);
+    f.prompts.inventoryRefreshInFlight = false;
+    f.prompts.maybeRequestPendingStartupInventoryRefresh();
+    expect(f.sendInput).toHaveBeenCalledOnce();
+  });
+
+  it("refreshes again when inventory changes while a refresh is in flight", () => {
+    const f = fixture();
+    expect(f.prompts.requestSilentInventoryRefresh("inventory-updated-signal")).toBe(true);
+    expect(f.prompts.requestSilentInventoryRefresh("inventory-updated-signal")).toBe(false);
+    f.prompts.inventoryRefreshInFlight = false;
+    f.prompts.maybeRequestPendingStartupInventoryRefresh();
+    expect(f.sendInput).toHaveBeenCalledTimes(2);
+  });
 });

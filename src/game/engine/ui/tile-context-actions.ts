@@ -370,6 +370,38 @@ export class TileContextActions {
     return true;
   }
 
+  private isLootTile(x: number, y: number): boolean {
+    const { playerPos } = this.dependencies.playerMovement;
+    if (x === playerPos.x && y === playerPos.y) {
+      return false;
+    }
+    const mesh = this.dependencies.tileRendering.tileMap.get(`${x},${y}`);
+    return mesh?.userData?.isLootLikeCharacter === true && !this.isMonsterTile(x, y);
+  }
+
+  /**
+   * Left-clicking a chest or other item opens its action list (loot, pick up,
+   * travel, look...) instead of swinging at it, whether the crosshair is on
+   * it or it lies next to the player in the aimed direction.
+   */
+  tryOpenFpsLootContextMenuOnPrimaryClick(): boolean {
+    if (!this.dependencies.movementInput.isFpsMode()) {
+      return false;
+    }
+    const target = this.dependencies.pointerTargeting.getTileUnderFpsCrosshair();
+    if (target && this.isLootTile(target.x, target.y)) {
+      this.openFpsCrosshairContextMenu();
+      return true;
+    }
+    const aim = this.dependencies.camera.getFpsAimDirectionFromCamera();
+    const { playerPos } = this.dependencies.playerMovement;
+    if (aim && this.isLootTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
+      this.openFpsCrosshairContextMenu({ x: playerPos.x + aim.dx, y: playerPos.y + aim.dy });
+      return true;
+    }
+    return false;
+  }
+
   /** Fire readied ammunition at a distant monster, otherwise swing at the aimed square. */
   runFpsAttackPrimaryClickAction(): void {
     const target = this.dependencies.pointerTargeting.getTileUnderFpsCrosshair();
