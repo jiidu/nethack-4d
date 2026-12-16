@@ -63,6 +63,7 @@ export interface TileContextActionsDependencies {
   readonly darkCorridorInference: Pick<
     DarkCorridorInference,
     "getKnownTerrainSnapshotForInferenceAtKey"
+    | "isPetKnownAtKeyForDarkCorridorInference"
   >;
   readonly directionPrompts: Pick<
     DirectionPrompts,
@@ -89,7 +90,9 @@ export interface TileContextActionsDependencies {
     InputCommands,
     "clearAutomaticGlancePendingState"
     | "contextualGlanceProbePrefix"
+    | "executeExtendedCommand"
     | "executeQuickAction"
+    | "sendFightDirectionalInput"
     | "sendInput"
     | "sendInputSequence"
     | "sendMouseInput"
@@ -125,7 +128,8 @@ export interface TileContextActionsDependencies {
   >;
   readonly promptDialogs: Pick<
     PromptDialogs,
-    "isAnyModalVisible"
+    "currentInventory"
+    | "isAnyModalVisible"
     | "isInfoDialogOpen"
     | "isInventoryDialogOpen"
     | "isTextInputActive"
@@ -325,6 +329,66 @@ export class TileContextActions {
     }
 
     return this.dependencies.inputCommands.executeQuickAction("open", true, true);
+  }
+
+  private isMonsterTile(x: number, y: number): boolean {
+    const { playerPos } = this.dependencies.playerMovement;
+    if (x === playerPos.x && y === playerPos.y) {
+      return false;
+    }
+    const key = `${x},${y}`;
+    return (
+      this.dependencies.entityBillboards.monsterBillboards.has(key) ||
+      Boolean(
+        this.dependencies.tileRendering.tileMap.get(key)?.userData
+          ?.isMonsterLikeCharacter,
+      )
+    );
+  }
+
+  private isPetTile(x: number, y: number): boolean {
+    return this.dependencies.darkCorridorInference.isPetKnownAtKeyForDarkCorridorInference(
+      `${x},${y}`,
+    );
+  }
+
+  /**
+   * Strike a monster standing next to the player in the aimed direction.
+   * An ordinary step is used because NetHack's "fight" command skips the
+   * "Really attack?" question for peaceful monsters. Clicks never hit pets;
+   * the action list's Fight command still can.
+   */
+  tryRunFpsMeleePrimaryClickAction(): boolean {
+    const aim = this.dependencies.camera.getFpsAimDirectionFromCamera();
+    const { playerPos } = this.dependencies.playerMovement;
+    if (!aim || !this.isMonsterTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
+      return false;
+    }
+    if (!this.isPetTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
+      this.dependencies.inputCommands.sendInput(aim.input);
+    }
+    return true;
+  }
+
+  /** Fire readied ammunition at a distant monster, otherwise swing at the aimed square. */
+  runFpsAttackPrimaryClickAction(): void {
+    const target = this.dependencies.pointerTargeting.getTileUnderFpsCrosshair();
+    const hasReadiedAmmunition = this.dependencies.promptDialogs.currentInventory.some(
+      (item) => /\((?:in quiver|at the ready)/i.test(String(item?.text ?? "")),
+    );
+    if (
+      target &&
+      hasReadiedAmmunition &&
+      this.isMonsterTile(target.x, target.y) &&
+      !this.isPetTile(target.x, target.y)
+    ) {
+      this.dependencies.inputCommands.executeExtendedCommand("fire", true, true);
+      return;
+    }
+    const aim = this.dependencies.camera.getFpsAimDirectionFromCamera();
+    if (aim) {
+      this.dependencies.inputCommands.sendFightDirectionalInput(aim.input);
+    }
   }
 
   clearFpsCrosshairContextMenu(): void {

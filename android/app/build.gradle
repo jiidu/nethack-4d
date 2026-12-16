@@ -62,7 +62,7 @@ android {
     applicationVariants.configureEach { variant ->
         if (variant.buildType.name == "release") {
             variant.outputs.configureEach { output ->
-                output.outputFileName = "NetHack 3D ${variant.versionName}.apk"
+                output.outputFileName = "NetHack 4D ${variant.versionName}.apk"
             }
         }
     }

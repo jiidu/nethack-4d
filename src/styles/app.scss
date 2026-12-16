@@ -1461,168 +1461,24 @@ canvas {
 }
 
 // -----------------------------------------------------------------------------
-// ASCII Logo
+// Startup title
 // -----------------------------------------------------------------------------
 
-.logo-container {
+.nh3d-startup-title {
   position: fixed;
-  left: 50%;
+  top: var(--nh3d-startup-logo-top);
+  left: 0;
+  right: 0;
   z-index: 1999;
-  opacity: 0;
-  animation: nh3d-startup-fade-in 240ms ease-out 60ms forwards;
-  will-change: opacity;
-
-  @media (prefers-reduced-motion: reduce) {
-    opacity: 1;
-    animation: none;
-  }
-
-  .nethack-ascii-logo {
-    --nh3d-ui-font-scale: 1;
-    position: absolute;
-    top: var(--nh3d-startup-logo-top);
-    transform: translateX(-40%);
-    font-family: "Consolas", "Courier New", monospace;
-    white-space: pre;
-    font-size: nh3d-scale-font(11px);
-    font-weight: 700;
-    color: rgb(255, 0, 0);
-    text-shadow: 0 0 8px rgba(255, 0, 119, 0.479);
-    perspective: 60em;
-    transform-style: preserve-3d;
-    padding: 3em 6em;
-
-    @media (pointer: coarse) {
-      font-size: nh3d-scale-font(5px);
-    }
-
-    @media (max-width: 515px) {
-      font-size: nh3d-scale-font(5px);
-    }
-  }
-}
-
-.nh3d-logo-row {
-  display: block;
-  transform-origin: center center;
-  animation: nh3d-logo-depth-wave 12s ease-in-out var(--nh3d-logo-wave-delay, 0s) infinite both;
-}
-
-/* Same 1.5-second lift and 4.5-second sweep, with six extra seconds between waves. */
-@keyframes nh3d-logo-depth-wave {
-  0%, 12.5%, 100% { transform: translateZ(0); }
-  6.25% { transform: translateZ(4em); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nh3d-logo-row { animation: none; transform: none; }
-}
-
-.nh3d-startup-background-rain {
-  position: fixed;
-  inset: 0;
-  z-index: 1500;
+  margin: 0;
+  padding: 1.5rem 1rem 1rem;
+  color: var(--nh3d-ui-text);
+  font-family: var(--nh3d-ui-font-family, "Courier New", monospace);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
   pointer-events: none;
-  overflow: hidden;
-  opacity: 0;
-  animation: nh3d-startup-fade-in 240ms ease-out 60ms forwards;
-  will-change: opacity;
-
-  @media (prefers-reduced-motion: reduce) {
-    opacity: 1;
-    animation: none;
-  }
-}
-
-.nh3d-startup-background-rain::before,
-.nh3d-startup-background-rain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.nh3d-startup-background-rain::before {
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(11, 24, 39, 0.08) 0%,
-      rgba(8, 18, 30, 0.28) 48%,
-      rgba(5, 11, 19, 0.54) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(4, 10, 18, 0.22) 0%,
-      rgba(4, 10, 18, 0.38) 100%
-    );
-}
-
-.nh3d-startup-background-rain::after {
-  background: linear-gradient(
-    180deg,
-    rgba(3, 8, 14, 0.92) 0%,
-    rgba(3, 8, 14, 0.3) 16%,
-    rgba(3, 8, 14, 0.12) 40%,
-    rgba(3, 8, 14, 0.12) 64%,
-    rgba(3, 8, 14, 0.34) 84%,
-    rgba(3, 8, 14, 0.88) 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 90% 76% at center,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.36) 58%,
-    rgba(0, 0, 0, 0.82) 100%
-  );
-}
-
-.nh3d-startup-background-rain-field {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.nh3d-startup-background-rain-glyph {
-  position: absolute;
-  top: 0;
-  width: 1.35em;
-  height: 1.35em;
-  color: rgba(141, 215, 255, 0.22);
-  font-family: "Courier New", monospace;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  user-select: none;
-  text-shadow:
-    0 0 8px rgba(102, 204, 255, 0.36),
-    0 0 18px rgba(102, 204, 255, 0.14);
-  transform: translate(-50%, -18vh);
-  animation: nh3d-startup-background-rain-fall linear infinite;
-  will-change: transform, opacity;
-}
-
-.nh3d-startup-background-rain-glyph:nth-child(2n) {
-  color: rgba(121, 202, 255, 0.18);
-}
-
-.nh3d-startup-background-rain-glyph:nth-child(3n) {
-  color: rgba(174, 233, 255, 0.24);
-}
-
-.nh3d-startup-background-rain-glyph:nth-child(4n) {
-  color: rgba(123, 207, 255, 0.16);
-}
-
-.nh3d-startup-background-rain-glyph-frame {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  animation: nh3d-startup-background-rain-glyph-cycle ease-in-out infinite;
-}
-
-.nh3d-startup-background-rain-glyph-frame:first-child {
-  opacity: 1;
 }
 
 .nh3d-dialog-context-label-startup {
@@ -5151,58 +5007,6 @@ canvas {
   white-space: normal;
 }
 
-@keyframes nh3d-startup-background-rain-fall {
-  0% {
-    transform: translate(-50%, -18vh);
-  }
-
-  100% {
-    transform: translate(-50%, 118vh);
-  }
-}
-
-@keyframes nh3d-startup-background-rain-glyph-cycle {
-  0% {
-    opacity: 0;
-  }
-
-  2% {
-    opacity: 0;
-  }
-
-  4% {
-    opacity: 1;
-  }
-
-  20% {
-    opacity: 1;
-  }
-
-  22% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nh3d-startup-background-rain-glyph {
-    animation: none;
-    transform: translate(-50%, 24vh);
-  }
-
-  .nh3d-startup-background-rain-glyph-frame {
-    animation: none;
-    opacity: 0;
-  }
-
-  .nh3d-startup-background-rain-glyph-frame:first-child {
-    opacity: 0.72;
-  }
-}
-
 .nh3d-pause-menu-title {
   display: flex;
   align-items: baseline;
@@ -7987,6 +7791,27 @@ canvas {
   gap: 5px;
 }
 
+.nh3d-context-menu-section-title {
+  margin: 10px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--nh3d-ui-border);
+  color: var(--nh3d-ui-text-muted);
+  font-size: nh3d-scale-font(13px);
+}
+
+.nh3d-context-menu-all-actions {
+  @extend %custom-scrollbar;
+  max-height: min(300px, 34vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+
+  .nh3d-context-menu-button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 .nh3d-context-menu-actions-inventory {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8154,7 +7979,7 @@ canvas {
   --nh3d-context-menu-transform-base: translate3d(0, -50%, 0);
   --nh3d-fps-context-side-pad: 8px;
   --nh3d-fps-context-right-pad: var(--nh3d-fps-context-side-pad);
-  --nh3d-fps-context-width: min(280px, max(140px, calc(50vw - 28px)));
+  --nh3d-fps-context-width: min(310px, calc(100vw - 16px));
   left: clamp(
     var(--nh3d-fps-context-side-pad),
     calc(50% + 75px),
@@ -8164,9 +7989,9 @@ canvas {
   ) !important;
   top: 50%;
   z-index: 1701;
+  width: var(--nh3d-fps-context-width);
   min-width: 0;
-  width: fit-content;
-  min-width: min(var(--nh3d-fps-context-width), calc(100vw - 16px));
+  box-sizing: border-box;
   max-width: calc(100vw - 16px);
 
   @media (orientation: landscape) and (pointer: coarse) {

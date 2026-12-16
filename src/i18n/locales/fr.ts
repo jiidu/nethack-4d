@@ -4,7 +4,7 @@ export const fr = {
     locale: "fr-FR",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "Confirmer",
     cancel: "Annuler",
     close: "Fermer",
@@ -580,7 +580,7 @@ export const fr = {
       title: "Sauvegardes",
       description: "Importez et exportez les sauvegardes de la version du jeu sélectionnée.",
       importLabel: "Importer une sauvegarde",
-      importDescription: "Choisissez une copie NetHack 3D (.nh3dsave) pour cette version. L’importation prend effet immédiatement.",
+      importDescription: "Choisissez une copie NetHack 4D (.nh3dsave) pour cette version. L’importation prend effet immédiatement.",
       exportLabel: "Exporter une sauvegarde",
       exportDescription: "Téléchargez une copie d’une sauvegarde manuelle ou automatique avec les paramètres du personnage.",
       activeGame: "Sauvegardez et quittez la partie, puis ouvrez les options du menu de démarrage pour transférer les sauvegardes.",
@@ -779,9 +779,9 @@ export const fr = {
             "Fait tourner les touches de deplacement et les directions de glissement selon l'angle Y de la camera.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "Activer le deplacement WASD au clavier en mode FPS",
+          label: "Activer le déplacement WASD au clavier",
           description:
-            "Utilise W/A/S/D pour le deplacement a la premiere personne. Desactivez cette option pour que ces touches se comportent comme des commandes NetHack normales.",
+            "Utilisez W/A/S/D pour vous déplacer. Désactivez pour que ces touches agissent comme des commandes NetHack normales.",
         },
         controllerFpsMoveRepeatMs: {
           label: "Repetition du mouvement FPS au stick gauche",
@@ -834,9 +834,9 @@ export const fr = {
         asciiColorMode: {
           label: "Couleurs ASCII",
           description:
-            "Schéma de couleurs utilisé pour le rendu des glyphes ASCII. Classique applique les couleurs natives de NetHack avec un fond sombre et une mise en évidence inversée des familiers. NetHack 3D utilise le rendu d'origine non modifié.",
+            "Schéma de couleurs utilisé pour le rendu des glyphes ASCII. Classique applique les couleurs natives de NetHack avec un fond sombre et une mise en évidence inversée des familiers. NetHack 4D utilise le rendu d'origine non modifié.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
             classic: "Classique",
           },
@@ -973,9 +973,9 @@ export const fr = {
         },
         minimapColorMode: {
           label: "Couleurs de la mini-carte",
-          description: "Choisissez la palette sémantique de NetHack 3D ou les couleurs du terminal de NetHack.",
+          description: "Choisissez la palette sémantique de NetHack 4D ou les couleurs du terminal de NetHack.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
           },
         },
@@ -1352,7 +1352,7 @@ export const fr = {
       },
       startup: {
         chooseVariant: "Choisissez votre variante de NetHack :",
-        options: "Options de NetHack 3D",
+        options: "Options de NetHack 4D",
         quitGame: "Quitter le jeu",
         chooseSetup: "Choisissez la configuration de votre personnage :",
         randomCharacter: "Personnage aleatoire",
@@ -1369,8 +1369,8 @@ export const fr = {
         startGame: "Commencer la partie",
       },
       clientOptions: {
-        closeLabel: "Fermer les options de NetHack 3D",
-        title: "Options client de NetHack 3D",
+        closeLabel: "Fermer les options de NetHack 4D",
+        title: "Options client de NetHack 4D",
         categoriesLabel: "Categories de parametres",
         updates: {
           checkOnLaunchLabel:
@@ -1415,7 +1415,7 @@ export const fr = {
             `En attente d'une entree pour ${label} (emplacement ${slot}). Appuyez sur ESC pour annuler.`,
         },
         resetPrompt:
-          "Reinitialiser les options de NetHack 3D aux valeurs par defaut ? Les jeux de tuiles personnalises seront conserves.",
+          "Reinitialiser les options de NetHack 4D aux valeurs par defaut ? Les jeux de tuiles personnalises seront conserves.",
       },
       tilesetManager: {
         closeLabel: "Fermer le gestionnaire de jeux de tuiles",

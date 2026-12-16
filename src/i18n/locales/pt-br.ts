@@ -6,7 +6,7 @@ export const ptBrOverrides = {
     locale: "pt-BR",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "Confirmar",
     cancel: "Cancelar",
     close: "Fechar",
@@ -571,7 +571,7 @@ export const ptBrOverrides = {
       title: "Jogos salvos",
       description: "Importe e exporte jogos salvos da versão selecionada.",
       importLabel: "Importar jogo salvo",
-      importDescription: "Escolha um backup do NetHack 3D (.nh3dsave) para esta versão. A importação é aplicada imediatamente.",
+      importDescription: "Escolha um backup do NetHack 4D (.nh3dsave) para esta versão. A importação é aplicada imediatamente.",
       exportLabel: "Exportar jogo salvo",
       exportDescription: "Baixe um backup de um salvamento manual ou automático, incluindo as configurações do personagem.",
       activeGame: "Salve e saia do jogo. Depois abra as opções no menu inicial para importar ou exportar jogos salvos.",
@@ -771,9 +771,9 @@ export const ptBrOverrides = {
             "Gira teclas de movimento e direções de gesto com base no ângulo do eixo Y da câmera.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "Ativar movimento WASD pelo teclado no modo FPS",
+          label: "Ativar movimento WASD pelo teclado",
           description:
-            "Use W/A/S/D para movimento em primeira pessoa. Desative para que essas teclas se comportem como comandos normais do NetHack.",
+            "Use W/A/S/D para se mover. Desative para que essas teclas funcionem como comandos normais do NetHack.",
         },
         controllerFpsMoveRepeatMs: {
           label: "Repetição de movimento FPS no analógico esquerdo",
@@ -825,9 +825,9 @@ export const ptBrOverrides = {
         },
         asciiColorMode: {
           label: "Cores ASCII",
-          description: "Esquema de cores usado ao renderizar glifos ASCII em 3D. O NetHack 3D usa a paleta semântica 3D. Os modos Clássico e Terminal usam as cores exatas e o destaque do terminal do runtime ativo, com fundos cinza-escuro e preto, respectivamente.",
+          description: "Esquema de cores usado ao renderizar glifos ASCII em 3D. O NetHack 4D usa a paleta semântica 3D. Os modos Clássico e Terminal usam as cores exatas e o destaque do terminal do runtime ativo, com fundos cinza-escuro e preto, respectivamente.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             classic: "Clássico",
             terminal: "Terminal",
           },
@@ -964,9 +964,9 @@ export const ptBrOverrides = {
         },
         minimapColorMode: {
           label: "Cores do minimapa",
-          description: "Escolha a paleta semântica do NetHack 3D ou as cores do terminal do NetHack.",
+          description: "Escolha a paleta semântica do NetHack 4D ou as cores do terminal do NetHack.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
           },
         },
@@ -1345,7 +1345,7 @@ export const ptBrOverrides = {
       },
       startup: {
         chooseVariant: "Escolha sua variante de NetHack:",
-        options: "Opções do NetHack 3D",
+        options: "Opções do NetHack 4D",
         quitGame: "Sair do jogo",
         chooseSetup: "Escolha a configuração do seu personagem:",
         randomCharacter: "Personagem aleatório",
@@ -1362,8 +1362,8 @@ export const ptBrOverrides = {
         startGame: "Iniciar jogo",
       },
       clientOptions: {
-        closeLabel: "Fechar opções do NetHack 3D",
-        title: "Opções do cliente NetHack 3D",
+        closeLabel: "Fechar opções do NetHack 4D",
+        title: "Opções do cliente NetHack 4D",
         categoriesLabel: "Categorias de configuração",
         updates: {
           checkOnLaunchLabel:
@@ -1409,7 +1409,7 @@ export const ptBrOverrides = {
             `Aguardando ${label} (slot ${slot}). Pressione ESC para cancelar.`,
         },
         resetPrompt:
-          "Restaurar as opções do NetHack 3D para os padrões? Seus tilesets personalizados serão mantidos.",
+          "Restaurar as opções do NetHack 4D para os padrões? Seus tilesets personalizados serão mantidos.",
       },
       tilesetManager: {
         closeLabel: "Fechar gerenciador de tilesets",

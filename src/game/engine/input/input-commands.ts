@@ -1298,6 +1298,16 @@ export class InputCommands {
     this.sendInputSequence(["5", direction]);
   }
 
+  /** NetHack's "fight" command: attack the adjacent square without ever moving. */
+  sendFightDirectionalInput(direction: string): void {
+    if (!direction) {
+      return;
+    }
+    this.dependencies.combatAttribution.pendingFpsHeldWeaponMeleeSwipeContext = null;
+    this.dependencies.combatAttribution.updateDirectionalAttackContext(direction);
+    this.sendInputSequence([this.numberPadModeEnabled ? "-" : "F", direction]);
+  }
+
   sendMouseInput(
     x: number,
     y: number,

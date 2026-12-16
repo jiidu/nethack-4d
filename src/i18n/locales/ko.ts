@@ -555,7 +555,7 @@ export const ko = {
       title: "저장 게임",
       description: "선택한 게임 버전의 저장 데이터를 가져오거나 내보냅니다.",
       importLabel: "저장 가져오기",
-      importDescription: "이 게임 버전의 NetHack 3D 백업(.nh3dsave)을 선택하세요. 가져오기는 즉시 적용됩니다.",
+      importDescription: "이 게임 버전의 NetHack 4D 백업(.nh3dsave)을 선택하세요. 가져오기는 즉시 적용됩니다.",
       exportLabel: "저장 내보내기",
       exportDescription: "캐릭터 설정을 포함한 수동 저장 또는 자동 저장의 백업을 다운로드합니다.",
       activeGame: "게임을 저장하고 종료한 다음 시작 메뉴에서 옵션을 열어 저장 데이터를 가져오거나 내보내세요.",
@@ -751,9 +751,9 @@ export const ko = {
             "카메라 Y축 각도에 따라 이동 키와 스와이프 방향을 회전합니다.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "1\uc778\uce6d \ubaa8\ub4dc\uc5d0\uc11c WASD \ud0a4\ubcf4\ub4dc \uc774\ub3d9 \uc0ac\uc6a9",
+          label: "WASD 키보드 이동 사용",
           description:
-            "1\uc778\uce6d \uc774\ub3d9\uc5d0 W/A/S/D\ub97c \uc0ac\uc6a9\ud569\ub2c8\ub2e4. \ub044\uba74 \uc774 \ud0a4\ub4e4\uc774 \uc77c\ubc18 NetHack \uba85\ub839\ucc98\ub7fc \ub3d9\uc791\ud569\ub2c8\ub2e4.",
+            "W/A/S/D로 이동합니다. 끄면 이 키들은 일반 NetHack 명령으로 동작합니다.",
         },
         controllerFpsMoveRepeatMs: {
           label: "1인칭 왼쪽 스틱 이동 반복",
@@ -806,9 +806,9 @@ export const ko = {
         asciiColorMode: {
           label: "ASCII 색상",
           description:
-            "ASCII 글리프를 렌더링할 때 사용할 색상 구성입니다. 클래식은 어두운 배경에서 NetHack 원래 색상을 사용하고, 반전 표시로 펫을 강조합니다. NetHack 3D는 원래의 수정되지 않은 렌더링을 사용합니다.",
+            "ASCII 글리프를 렌더링할 때 사용할 색상 구성입니다. 클래식은 어두운 배경에서 NetHack 원래 색상을 사용하고, 반전 표시로 펫을 강조합니다. NetHack 4D는 원래의 수정되지 않은 렌더링을 사용합니다.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
             classic: "클래식",
           },
@@ -944,9 +944,9 @@ export const ko = {
         },
         minimapColorMode: {
           label: "미니맵 색상",
-          description: "NetHack 3D의 의미 기반 팔레트 또는 NetHack 터미널 색상을 선택합니다.",
+          description: "NetHack 4D의 의미 기반 팔레트 또는 NetHack 터미널 색상을 선택합니다.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "터미널",
           },
         },
@@ -1311,7 +1311,7 @@ export const ko = {
       },
       startup: {
         chooseVariant: "NetHack 변형을 선택하세요:",
-        options: "NetHack 3D 옵션",
+        options: "NetHack 4D 옵션",
         quitGame: "게임 종료",
         chooseSetup: "캐릭터 설정을 선택하세요:",
         randomCharacter: "무작위 캐릭터",
@@ -1328,8 +1328,8 @@ export const ko = {
         startGame: "게임 시작",
       },
       clientOptions: {
-        closeLabel: "NetHack 3D 옵션 닫기",
-        title: "NetHack 3D 클라이언트 옵션",
+        closeLabel: "NetHack 4D 옵션 닫기",
+        title: "NetHack 4D 클라이언트 옵션",
         categoriesLabel: "설정 범주",
         updates: {
           checkOnLaunchLabel: "실행 시 GitHub 릴리스 알림 표시",
@@ -1373,7 +1373,7 @@ export const ko = {
             `${label} 입력 대기 중(슬롯 ${slot}). 취소하려면 ESC를 누르세요.`,
         },
         resetPrompt:
-          "NetHack 3D 옵션을 기본값으로 되돌릴까요? 사용자 지정 타일셋은 유지됩니다.",
+          "NetHack 4D 옵션을 기본값으로 되돌릴까요? 사용자 지정 타일셋은 유지됩니다.",
       },
       tilesetManager: {
         closeLabel: "타일셋 관리자 닫기",

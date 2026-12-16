@@ -6,7 +6,7 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
     locale: "ja-JP",
   },
   common: {
-    appName: "NetHack 3D",
+    appName: "NetHack 4D",
     confirm: "確認",
     cancel: "キャンセル",
     close: "閉じる",
@@ -540,7 +540,7 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
       title: "セーブデータ",
       description: "選択したゲームバージョンのセーブデータをインポート・エクスポートします。",
       importLabel: "セーブをインポート",
-      importDescription: "このバージョン用のNetHack 3Dバックアップ（.nh3dsave）を選択します。インポートは即座に反映されます。",
+      importDescription: "このバージョン用のNetHack 4Dバックアップ（.nh3dsave）を選択します。インポートは即座に反映されます。",
       exportLabel: "セーブをエクスポート",
       exportDescription: "手動セーブまたはオートセーブをキャラクター設定とともにバックアップとしてダウンロードします。",
       activeGame: "ゲームをセーブして終了し、スタートメニューからオプションを開くと、セーブをインポート・エクスポートできます。",
@@ -725,9 +725,9 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
             "カメラの Y 軸角度に応じて移動キーとスワイプ方向を回転させます。",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "FPS \u30e2\u30fc\u30c9\u3067 WASD \u30ad\u30fc\u30dc\u30fc\u30c9\u79fb\u52d5\u3092\u6709\u52b9\u5316",
+          label: "WASD キーボード移動を有効化",
           description:
-            "\u4e00\u4eba\u79f0\u8996\u70b9\u306e\u79fb\u52d5\u306b W/A/S/D \u3092\u4f7f\u3044\u307e\u3059\u3002\u7121\u52b9\u306b\u3059\u308b\u3068\u3001\u3053\u308c\u3089\u306e\u30ad\u30fc\u306f\u901a\u5e38\u306e NetHack \u30b3\u30de\u30f3\u30c9\u3068\u3057\u3066\u52d5\u4f5c\u3057\u307e\u3059\u3002",
+            "W/A/S/D で移動します。無効にすると、これらのキーは通常の NetHack コマンドとして動作します。",
         },
         controllerFpsMoveRepeatMs: {
           label: "FPS 左スティック移動リピート",
@@ -780,9 +780,9 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
         asciiColorMode: {
           label: "ASCII カラー",
           description:
-            "ASCII グリフ描画時の配色です。クラシックは暗い背景に NetHack 本来の色を使い、ペットを反転表示で強調します。NetHack 3D は元の未変更レンダリングを使用します。",
+            "ASCII グリフ描画時の配色です。クラシックは暗い背景に NetHack 本来の色を使い、ペットを反転表示で強調します。NetHack 4D は元の未変更レンダリングを使用します。",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
             classic: "クラシック",
           },
@@ -1252,7 +1252,7 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
       },
       startup: {
         chooseVariant: "NetHack バリアントを選択:",
-        options: "NetHack 3D オプション",
+        options: "NetHack 4D オプション",
         quitGame: "ゲーム終了",
         chooseSetup: "キャラクター設定を選択:",
         randomCharacter: "ランダムキャラクター",
@@ -1269,8 +1269,8 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
         startGame: "ゲーム開始",
       },
       clientOptions: {
-        closeLabel: "NetHack 3D オプションを閉じる",
-        title: "NetHack 3D クライアントオプション",
+        closeLabel: "NetHack 4D オプションを閉じる",
+        title: "NetHack 4D クライアントオプション",
         categoriesLabel: "設定カテゴリ",
         updates: {
           checkOnLaunchLabel: "起動時に GitHub リリース通知を表示",
@@ -1315,7 +1315,7 @@ export const jaOverrides: LocaleOverrides<TranslationDictionary> = {
             `${label} の入力待機中 (スロット ${slot})。ESC でキャンセル。`,
         },
         resetPrompt:
-          "NetHack 3D オプションをデフォルトへ戻しますか？ カスタムタイルセットは保持されます。",
+          "NetHack 4D オプションをデフォルトへ戻しますか？ カスタムタイルセットは保持されます。",
       },
       tilesetManager: {
         closeLabel: "タイルセット管理を閉じる",

@@ -6,7 +6,7 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
     locale: "fi-FI",
   },
   common: {
-    appName: "NetHack 3D -peli",
+    appName: "NetHack 4D -peli",
     confirm: "Vahvista",
     cancel: "Peruuta",
     close: "Sulje",
@@ -570,7 +570,7 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
       title: "Tallennukset",
       description: "Tuo ja vie valitun peliversion tallennuksia.",
       importLabel: "Tuo tallennus",
-      importDescription: "Valitse tämän peliversion NetHack 3D -varmuuskopio (.nh3dsave). Tuonti tulee voimaan heti.",
+      importDescription: "Valitse tämän peliversion NetHack 4D -varmuuskopio (.nh3dsave). Tuonti tulee voimaan heti.",
       exportLabel: "Vie tallennus",
       exportDescription: "Lataa manuaalisen tai automaattisen tallennuksen varmuuskopio hahmon asetuksineen.",
       activeGame: "Tallenna ja lopeta peli. Avaa sitten aloitusvalikon asetukset tallennusten tuontia tai vientiä varten.",
@@ -770,9 +770,9 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
             "Kierrä liikenäppäimiä ja pyyhkäisysuuntia kameran Y-akselin kulman perusteella.",
         },
         fpsWasdKeyboardMovementEnabled: {
-          label: "Ota WASD-n\u00e4pp\u00e4imist\u00f6liike k\u00e4ytt\u00f6\u00f6n FPS-tilassa",
+          label: "Ota WASD-näppäimistöliike käyttöön",
           description:
-            "K\u00e4yt\u00e4 W/A/S/D-n\u00e4pp\u00e4imi\u00e4 ensimm\u00e4isen persoonan liikkumiseen. Poista k\u00e4yt\u00f6st\u00e4, jotta n\u00e4m\u00e4 n\u00e4pp\u00e4imet toimivat tavallisina NetHack-komentoina.",
+            "Käytä W/A/S/D-näppäimiä liikkumiseen. Poista käytöstä, jotta nämä näppäimet toimivat tavallisina NetHack-komentoina.",
         },
         controllerFpsMoveRepeatMs: {
           label: "FPS-vasemman sauvan liikkeen toisto",
@@ -825,9 +825,9 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
         asciiColorMode: {
           label: "ASCII-värit",
           description:
-            "ASCII-glyfien värimaailma. Klassinen käyttää alkuperäisiä NetHack-värejä tummalla taustalla ja lemmikeille käänteistä korostusta. NetHack 3D käyttää alkuperäistä muokkaamatonta renderöintiä.",
+            "ASCII-glyfien värimaailma. Klassinen käyttää alkuperäisiä NetHack-värejä tummalla taustalla ja lemmikeille käänteistä korostusta. NetHack 4D käyttää alkuperäistä muokkaamatonta renderöintiä.",
           options: {
-            nethack3d: "NetHack 3D",
+            nethack3d: "NetHack 4D",
             terminal: "Terminal",
             classic: "Klassinen",
           },
@@ -1296,7 +1296,7 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
       },
       startup: {
         chooseVariant: "Valitse NetHack-variaatiosi:",
-        options: "NetHack 3D -asetukset",
+        options: "NetHack 4D -asetukset",
         quitGame: "Lopeta peli",
         chooseSetup: "Valitse hahmosi asetukset:",
         randomCharacter: "Satunnainen hahmo",
@@ -1313,8 +1313,8 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
         startGame: "Aloita peli",
       },
       clientOptions: {
-        closeLabel: "Sulje NetHack 3D -asetukset",
-        title: "NetHack 3D:n asiakasasetukset",
+        closeLabel: "Sulje NetHack 4D -asetukset",
+        title: "NetHack 4D:n asiakasasetukset",
         categoriesLabel: "Asetusluokat",
         updates: {
           checkOnLaunchLabel:
@@ -1359,7 +1359,7 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
             `Listening for ${label} (slot ${slot}). Press ESC to cancel.`,
         },
         resetPrompt:
-          "Palautetaanko NetHack 3D:n asetukset oletuksiin? Mukautetut ruutusetit säilyvät.",
+          "Palautetaanko NetHack 4D:n asetukset oletuksiin? Mukautetut ruutusetit säilyvät.",
       },
       tilesetManager: {
         closeLabel: "Sulje ruutusetinhallinta",

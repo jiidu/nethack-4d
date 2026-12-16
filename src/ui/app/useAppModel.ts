@@ -2443,6 +2443,15 @@ export function useAppModel() {
       fpsContextTitleAnimationKey,
       fpsContextTitle,
       runFpsCrosshairContextAction,
+      actionCommandNames: mobileExtendedCommandNames,
+      openCharacterDialog: () => {
+        controller?.dismissFpsCrosshairContextMenu();
+        openCharacterDialog();
+      },
+      openInventoryDialog: () => {
+        controller?.dismissFpsCrosshairContextMenu();
+        controller?.toggleInventoryDialog();
+      },
     },
     controllerActionWheel: {
       controllerActionWheelMode,
