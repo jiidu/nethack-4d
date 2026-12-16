@@ -98,7 +98,7 @@ const localeAliases: Record<string, SupportedLocale> = {
   "zh-hans-cn": "zh-cn",
 };
 
-export function resolveSupportedLocale(
+function matchSupportedLocale(
   value: string | null | undefined,
 ): SupportedLocale | null {
   const normalized = normalizeLocaleTag(value || "");
@@ -117,6 +117,19 @@ export function resolveSupportedLocale(
     return languageCode as SupportedLocale;
   }
   return null;
+}
+
+/**
+ * Normalizes any locale value. While English-only, every recognized locale
+ * resolves to "en": saved client options from before the lock (e.g. "fi")
+ * must not differ from the active locale, or the locale-change effect reloads
+ * the page in an endless loop.
+ */
+export function resolveSupportedLocale(
+  value: string | null | undefined,
+): SupportedLocale | null {
+  const matched = matchSupportedLocale(value);
+  return englishOnly && matched ? "en" : matched;
 }
 
 function readStoredLocale(): SupportedLocale | null {
