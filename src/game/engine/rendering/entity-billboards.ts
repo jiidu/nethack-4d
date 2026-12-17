@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { TILE_SIZE, WALL_HEIGHT } from "../../constants";
-import { TERMINAL_MG_FLAGS } from "../../terminal/terminal-display";
 import type { TileBehaviorResult, TileMaterialKind } from "../../glyphs";
 import {
   NH3D_LUCIDE_HEART_PATH,
@@ -180,23 +179,12 @@ export class EntityBillboards {
     );
   }
 
+  /** Pets are no longer marked with a heart over their sprite. */
   shouldShowPetHighlightHeart(
-    behavior: TileBehaviorResult,
-    runtimeGlyphFlags: unknown,
+    _behavior: TileBehaviorResult,
+    _runtimeGlyphFlags: unknown,
   ): boolean {
-    if (!this.dependencies.terminalRendering.terminalRenderOptionStates.hilitePet) {
-      return false;
-    }
-    if (
-      behavior.effective.kind === "pet" ||
-      behavior.effective.kind === "ridden"
-    ) {
-      return true;
-    }
-    return (
-      typeof runtimeGlyphFlags === "number" &&
-      (Math.trunc(runtimeGlyphFlags) & TERMINAL_MG_FLAGS.pet) !== 0
-    );
+    return false;
   }
 
   getMonsterBillboardQualityKey(): string {
