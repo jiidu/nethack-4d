@@ -71,6 +71,37 @@ describe("ground blood preservation", () => {
     blood.disposeBloodGroundOverlayResources();
   });
 
+  it("uploads partial changes as one compact patch instead of per-row full-buffer ranges", () => {
+    const { blood } = fixture();
+    const copyTextureToTexture = vi.fn();
+    (blood as unknown as { dependencies: { renderPipeline: Record<string, unknown> } })
+      .dependencies.renderPipeline.renderer = { copyTextureToTexture };
+    const texture = blood.bloodGroundOverlayTexture!;
+    const width = blood.bloodGroundWidthPx;
+    blood.syncBloodGroundTexture(true);
+    texture.onUpdate?.(texture);
+    const version = texture.version;
+    blood.bloodGroundDensity![3 * width + 7] = 50;
+    blood.bloodGroundDensity![5 * width + 10] = 60;
+    blood.bloodGroundHasVisibleData = true;
+    blood.markBloodGroundDirtyRect(7, 3, 7, 3);
+    blood.markBloodGroundDirtyRect(10, 5, 10, 5);
+    blood.syncBloodGroundTexture();
+    expect(texture.updateRanges).toEqual([]);
+    expect(texture.version).toBe(version); // No full re-upload.
+    expect(copyTextureToTexture).toHaveBeenCalledTimes(1);
+    const [patch, target, region, position] = copyTextureToTexture.mock.calls[0];
+    expect(target).toBe(texture);
+    expect(region).toBeNull();
+    expect(position).toEqual(new THREE.Vector2(7, 3));
+    expect(patch.image.width).toBe(4);
+    expect(patch.image.height).toBe(3);
+    const patch32 = new Uint32Array(patch.image.data.buffer);
+    expect(patch32[0]).toBe(blood.bloodGroundColorLut![50]);
+    expect(patch32[2 * 4 + 3]).toBe(blood.bloodGroundColorLut![60]);
+    blood.disposeBloodGroundOverlayResources();
+  });
+
   it("copies only the changed canvas rectangle while preserving Android rendering safeguards", () => {
     const { blood } = fixture();
     blood.disposeBloodGroundOverlayResources();

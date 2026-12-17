@@ -39,7 +39,7 @@ export interface BloodGroundDependencies {
   readonly renderPipeline: Pick<
     RenderPipeline,
     "scene"
-  >;
+  > & { readonly renderer?: Pick<THREE.WebGLRenderer, "copyTextureToTexture"> };
   readonly terminalRendering: Pick<
     TerminalRendering,
     "isTerminalDisplayMode"
@@ -764,6 +764,16 @@ export class BloodGround {
     const density = this.bloodGroundDensity;
     const colorLut = this.bloodGroundColorLut;
     const texture = this.bloodGroundOverlayTexture;
+    // Three uploads each update range with its own texSubImage2D call that is
+    // handed the whole level-sized buffer (tens of MB). Firefox copies that
+    // buffer to its GPU process on every call, so a kill's blood stalled for
+    // seconds. Upload the changed rectangle as one compact patch instead.
+    const renderer = this.dependencies.renderPipeline.renderer;
+    const usePatchUpload = usePartialUpload && renderer !== undefined && renderer !== null;
+    let patchMinX = width;
+    let patchMaxX = -1;
+    let patchMinY = height;
+    let patchMaxY = -1;
 
     if (!usePartialUpload) {
       texture.clearUpdateRanges();
@@ -787,7 +797,12 @@ export class BloodGround {
           pixelData32[pixelIndex] = colorLut[density[pixelIndex]];
         }
 
-        if (usePartialUpload) {
+        if (usePatchUpload) {
+          if (minRowX < patchMinX) patchMinX = minRowX;
+          if (maxRowX > patchMaxX) patchMaxX = maxRowX;
+          if (y < patchMinY) patchMinY = y;
+          if (y > patchMaxY) patchMaxY = y;
+        } else if (usePartialUpload) {
           texture.addUpdateRange(
             (rowOffset + minRowX) * 4,
             (maxRowX - minRowX + 1) * 4,
@@ -807,12 +822,18 @@ export class BloodGround {
           pixelData32[pixelIndex] = colorLut[density[pixelIndex]];
         }
 
-        if (usePartialUpload) {
+        if (usePartialUpload && !usePatchUpload) {
           texture.addUpdateRange(
             (rowOffset + dirtyRect.minX) * 4,
             dirtyWidth * 4,
           );
         }
+      }
+      if (usePatchUpload) {
+        patchMinX = dirtyRect.minX;
+        patchMaxX = dirtyRect.maxX;
+        patchMinY = dirtyRect.minY;
+        patchMaxY = dirtyRect.maxY;
       }
     }
 
@@ -820,9 +841,52 @@ export class BloodGround {
       this.resetBloodGroundDirtyRowTracking();
     }
     this.flushBloodGroundCompatibilityTexture(dirtyRect);
-    texture.needsUpdate = true;
+    if (usePatchUpload) {
+      if (patchMaxX >= patchMinX && patchMaxY >= patchMinY) {
+        this.uploadBloodGroundPatch(renderer, patchMinX, patchMinY, patchMaxX, patchMaxY);
+      }
+    } else {
+      texture.needsUpdate = true;
+    }
     this.bloodGroundDirtyRect = null;
     this.updateBloodGroundOverlayVisibility();
+  }
+
+  /** Copy one rectangle of the CPU buffer into the already uploaded GPU texture. */
+  uploadBloodGroundPatch(
+    renderer: Pick<THREE.WebGLRenderer, "copyTextureToTexture">,
+    minX: number,
+    minY: number,
+    maxX: number,
+    maxY: number,
+  ): void {
+    const pixelData = this.bloodGroundPixelData;
+    const texture = this.bloodGroundOverlayTexture;
+    if (!pixelData || !texture) {
+      return;
+    }
+    const width = this.bloodGroundWidthPx;
+    const patchWidth = maxX - minX + 1;
+    const patchHeight = maxY - minY + 1;
+    const patchData = new Uint8Array(patchWidth * patchHeight * 4);
+    for (let row = 0; row < patchHeight; row += 1) {
+      const sourceStart = ((minY + row) * width + minX) * 4;
+      patchData.set(
+        pixelData.subarray(sourceStart, sourceStart + patchWidth * 4),
+        row * patchWidth * 4,
+      );
+    }
+    const patch = new THREE.DataTexture(
+      patchData,
+      patchWidth,
+      patchHeight,
+      THREE.RGBAFormat,
+      THREE.UnsignedByteType,
+    );
+    patch.flipY = false;
+    patch.generateMipmaps = false;
+    renderer.copyTextureToTexture(patch, texture, null, new THREE.Vector2(minX, minY));
+    patch.dispose();
   }
 
   rasterizeBloodGroundEllipse(
