@@ -113,6 +113,148 @@ export interface GlyphTexturesDependencies {
 }
 
 /** Glyph and tile texture creation, background removal and glyph overlay resources */
+type DungeonSurface = "wall" | "floor";
+
+const DUNGEON_MOSS_COLORS: ReadonlyArray<readonly [number, number, number]> = [
+  [30, 46, 22],
+  [48, 72, 30],
+  [72, 100, 40],
+  [98, 126, 54],
+];
+
+const DUNGEON_STONE_STOPS: Record<
+  "wall",
+  { gamma: number; stops: Array<[number, [number, number, number]]> }
+> = {
+  // Near-black mortar, brown-grey stone, worn sandstone edges.
+  wall: {
+    gamma: 1.15,
+    stops: [
+      [0, [18, 14, 11]],
+      [0.35, [62, 50, 40]],
+      [0.65, [112, 95, 76]],
+      [1, [168, 150, 122]],
+    ],
+  },
+};
+
+const dungeonStoneLutCache = new Map<"wall", Uint8ClampedArray>();
+
+function getDungeonStoneLut(surface: "wall"): Uint8ClampedArray {
+  const cached = dungeonStoneLutCache.get(surface);
+  if (cached) {
+    return cached;
+  }
+  const { gamma, stops } = DUNGEON_STONE_STOPS[surface];
+  const lut = new Uint8ClampedArray(256 * 3);
+  for (let value = 0; value < 256; value += 1) {
+    const t = Math.pow(value / 255, gamma);
+    let stop = 0;
+    while (stop < stops.length - 2 && t > stops[stop + 1][0]) {
+      stop += 1;
+    }
+    const [t0, c0] = stops[stop];
+    const [t1, c1] = stops[stop + 1];
+    const f = THREE.MathUtils.clamp((t - t0) / (t1 - t0), 0, 1);
+    for (let channel = 0; channel < 3; channel += 1) {
+      lut[value * 3 + channel] = Math.round(c0[channel] + (c1[channel] - c0[channel]) * f);
+    }
+  }
+  dungeonStoneLutCache.set(surface, lut);
+  return lut;
+}
+
+function dungeonPixelHash(x: number, y: number, seed: number): number {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2147483647)) >>> 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) & 0xffff) / 0xffff;
+}
+
+const COBBLE_GRID = 32;
+let dungeonCobblestonePattern: Float32Array | null = null;
+
+/**
+ * Luminance of a 32x32 cobblestone tile: a 3x3 jittered Voronoi on a torus so
+ * neighbouring floor squares join seamlessly, with dark mortar and grit.
+ */
+function getDungeonCobblestonePattern(): Float32Array {
+  if (dungeonCobblestonePattern) {
+    return dungeonCobblestonePattern;
+  }
+  const n = COBBLE_GRID;
+  const cells = 3;
+  const points: Array<{ x: number; y: number; tone: number }> = [];
+  for (let cy = 0; cy < cells; cy += 1) {
+    for (let cx = 0; cx < cells; cx += 1) {
+      points.push({
+        x: ((cx + 0.2 + 0.6 * dungeonPixelHash(cx, cy, 1)) * n) / cells,
+        y: ((cy + 0.2 + 0.6 * dungeonPixelHash(cx, cy, 6)) * n) / cells,
+        tone: dungeonPixelHash(cx, cy, 10),
+      });
+    }
+  }
+  const pattern = new Float32Array(n * n);
+  for (let y = 0; y < n; y += 1) {
+    for (let x = 0; x < n; x += 1) {
+      let nearest = Infinity;
+      let second = Infinity;
+      let tone = 0;
+      for (const point of points) {
+        let dx = Math.abs(x + 0.5 - point.x);
+        let dy = Math.abs(y + 0.5 - point.y);
+        dx = Math.min(dx, n - dx);
+        dy = Math.min(dy, n - dy);
+        const distance = Math.hypot(dx, dy);
+        if (distance < nearest) {
+          second = nearest;
+          nearest = distance;
+          tone = point.tone;
+        } else if (distance < second) {
+          second = distance;
+        }
+      }
+      const edge = second - nearest;
+      const grit = (dungeonPixelHash(x, y, 7) - 0.5) * 14;
+      const base = 58 + tone * 22;
+      pattern[y * n + x] =
+        edge < 1.1 ? 22 + grit * 0.5 : edge < 2.2 ? base - 14 + grit : base + grit;
+    }
+  }
+  dungeonCobblestonePattern = pattern;
+  return pattern;
+}
+
+function resolveDungeonSurface(materialKind: TileMaterialKind | null): DungeonSurface | null {
+  switch (materialKind) {
+    case "wall":
+    case "dark_wall":
+      return "wall";
+    case "floor":
+    case "dark":
+      return "floor";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Pick a moss pattern for a map square: about half of the walls and a quarter
+ * of the floors get one of four patterns, so moss doesn't repeat on every tile.
+ */
+export function resolveDungeonMossVariant(
+  materialKind: TileMaterialKind | null,
+  tileX: number | null,
+  tileY: number | null,
+): number {
+  const surface = resolveDungeonSurface(materialKind);
+  if (!surface || tileX === null || tileY === null) {
+    return 0;
+  }
+  const roll = Math.floor(dungeonPixelHash(tileX, tileY, 4242) * 8);
+  const mossyRolls = surface === "wall" ? 4 : 2;
+  return roll < mossyRolls ? roll + 1 : 0;
+}
+
 export class GlyphTextures {
   constructor(private readonly dependencies: GlyphTexturesDependencies) {}
 
@@ -300,6 +442,8 @@ export class GlyphTextures {
       vultureLookup?: VultureWallProjectionLookup | null;
       projectionFamilyOverride?: VultureWallProjectionFamily | null;
       doorProjection?: VultureDoorProjectionContext | null;
+      /** 0 = no moss; 1..N picks one of the moss patterns (see resolveDungeonMossVariant). */
+      mossVariant?: number | null;
     } = {},
   ): THREE.CanvasTexture {
     const size = this.dependencies.tilesetAssets.tileSourceSize;
@@ -601,6 +745,22 @@ export class GlyphTextures {
       }
     }
 
+    if (!applyChromaKey && !this.dependencies.tilesetAssets.vultureTilesetTranslator) {
+      const dungeonSurface = resolveDungeonSurface(materialKind);
+      if (dungeonSurface === "floor") {
+        // Replace the tileset floor (and its dot marker) with cobblestone.
+        this.drawDungeonCobblestoneFloor(context, size, height, materialKind === "dark");
+      } else if (dungeonSurface === "wall") {
+        this.applyDungeonStoneWallGrade(context, size, height);
+      }
+      if (dungeonSurface) {
+        const mossVariant = Math.trunc(Number(sourceContext.mossVariant) || 0);
+        if (mossVariant > 0) {
+          this.applyDungeonMoss(context, size, height, mossVariant, dungeonSurface);
+        }
+      }
+    }
+
     // Apply darkening if needed (for shadows/fog of war)
     if (darkenFactor < 1) {
       const alpha = THREE.MathUtils.clamp(1 - darkenFactor, 0, 1);
@@ -620,6 +780,119 @@ export class GlyphTextures {
     texture.anisotropy = this.dependencies.tilesetAssets.resolveTextureAnisotropyLevel();
 
     return texture;
+  }
+
+  /**
+   * Recolor a wall tile into warm, dark dungeon stone by brightness, so cool
+   * tileset walls (such as Nevanda's teal bricks) read as a cave, not a clinic.
+   */
+  applyDungeonStoneWallGrade(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): void {
+    const lut = getDungeonStoneLut("wall");
+    const imageData = context.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const luminance =
+        (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      const lutIndex = Math.min(255, Math.max(0, Math.round(luminance))) * 3;
+      data[i] = lut[lutIndex];
+      data[i + 1] = lut[lutIndex + 1];
+      data[i + 2] = lut[lutIndex + 2];
+    }
+    context.putImageData(imageData, 0, 0);
+  }
+
+  /** Seamless pixel-art cobblestones on a 32px grid, scaled to the tile size. */
+  drawDungeonCobblestoneFloor(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    unlit: boolean,
+  ): void {
+    const pattern = getDungeonCobblestonePattern();
+    const imageData = context.createImageData(width, height);
+    const data = imageData.data;
+    const brightness = unlit ? 0.6 : 1;
+    for (let y = 0; y < height; y += 1) {
+      const gy = Math.min(COBBLE_GRID - 1, Math.floor((y * COBBLE_GRID) / height));
+      for (let x = 0; x < width; x += 1) {
+        const gx = Math.min(COBBLE_GRID - 1, Math.floor((x * COBBLE_GRID) / width));
+        const luminance = pattern[gy * COBBLE_GRID + gx] * brightness;
+        const i = (y * width + x) * 4;
+        data[i] = Math.round(luminance * 1.08);
+        data[i + 1] = Math.round(luminance * 0.95);
+        data[i + 2] = Math.round(luminance * 0.8);
+        data[i + 3] = 255;
+      }
+    }
+    context.putImageData(imageData, 0, 0);
+  }
+
+  /** Paint a few ragged clumps of pixel-art moss; the pattern depends only on the variant. */
+  applyDungeonMoss(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    variant: number,
+    surface: DungeonSurface,
+  ): void {
+    let seed = (variant * 7919 + (surface === "floor" ? 104729 : 13)) >>> 0;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const minAxis = Math.min(width, height);
+    const strength = surface === "floor" ? 0.7 : 1;
+    const blobCount = 1 + Math.floor(random() * 3);
+    const blobs: Array<{ x: number; y: number; radius: number }> = [];
+    for (let b = 0; b < blobCount; b += 1) {
+      blobs.push({
+        x: random() * width,
+        y: random() * height,
+        radius: (0.12 + random() * 0.16) * minAxis * strength,
+      });
+    }
+    // Tile sources are pixel art; scale the noise grid so a 32px tile and a
+    // larger one get moss "pixels" of the same apparent size.
+    const pixelScale = Math.max(1, Math.round(minAxis / 32));
+    const imageData = context.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const i = (y * width + x) * 4;
+        if (data[i + 3] === 0) {
+          continue;
+        }
+        const gx = Math.floor(x / pixelScale);
+        const gy = Math.floor(y / pixelScale);
+        const cx = (gx + 0.5) * pixelScale;
+        const cy = (gy + 0.5) * pixelScale;
+        let coverage = 0;
+        for (const blob of blobs) {
+          const distance = Math.hypot(cx - blob.x, cy - blob.y) / blob.radius;
+          coverage = Math.max(coverage, 1 - distance);
+        }
+        coverage += (dungeonPixelHash(gx, gy, variant) - 0.5) * 0.45;
+        if (coverage <= 0) {
+          continue;
+        }
+        const luminance =
+          (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
+        const shade = Math.min(
+          DUNGEON_MOSS_COLORS.length - 1,
+          Math.floor(luminance * 3.2 + dungeonPixelHash(gx, gy, variant + 99) * 1.2),
+        );
+        const [mr, mg, mb] = DUNGEON_MOSS_COLORS[shade];
+        const k = Math.min(1, coverage * 2.2);
+        data[i] = Math.round(data[i] + (mr - data[i]) * k);
+        data[i + 1] = Math.round(data[i + 1] + (mg - data[i + 1]) * k);
+        data[i + 2] = Math.round(data[i + 2] + (mb - data[i + 2]) * k);
+      }
+    }
+    context.putImageData(imageData, 0, 0);
   }
 
   parseSolidChromaKeyColorHex(

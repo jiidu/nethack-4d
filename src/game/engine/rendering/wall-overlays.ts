@@ -19,6 +19,7 @@ import type {
 } from "../shared/types";
 import type { EngineState } from "../runtime/engine-state";
 import type { GlyphTextures } from "./glyph-textures";
+import { resolveDungeonMossVariant } from "./glyph-textures";
 import type { Lighting } from "./lighting";
 import type { MovementInput } from "../input/movement-input";
 import type { TileRendering } from "./tile-rendering";
@@ -1082,7 +1083,12 @@ export class WallOverlays {
     const tileTextureSourceGlyphKey =
       tileTextureSourceGlyph === null ? "none" : String(tileTextureSourceGlyph);
     const tileTextureMaterialKindKey = tileTextureMaterialKind ?? "none";
-    const textureKey = `tile:${tileIndex}|sg:${tileTextureSourceGlyphKey}|mk:${tileTextureMaterialKindKey}|bgrem:${tileTextureForceBackgroundRemoval ? 1 : 0}|${darkenFactor.toFixed(3)}|rot:${rotation}`;
+    const mossVariant = resolveDungeonMossVariant(
+      tileTextureMaterialKind,
+      typeof mesh.userData?.tileX === "number" ? Math.trunc(mesh.userData.tileX) : null,
+      typeof mesh.userData?.tileY === "number" ? Math.trunc(mesh.userData.tileY) : null,
+    );
+    const textureKey = `tile:${tileIndex}|sg:${tileTextureSourceGlyphKey}|mk:${tileTextureMaterialKindKey}|bgrem:${tileTextureForceBackgroundRemoval ? 1 : 0}|${darkenFactor.toFixed(3)}|rot:${rotation}|moss:${mossVariant}`;
     const needsTextureRefresh =
       overlay.textureKey !== textureKey ||
       !this.dependencies.glyphTextures.glyphTextureCache.has(textureKey);
@@ -1095,6 +1101,7 @@ export class WallOverlays {
           sourceGlyph: tileTextureSourceGlyph,
           materialKind: tileTextureMaterialKind,
           forceBackgroundRemoval: tileTextureForceBackgroundRemoval,
+          mossVariant,
         }),
       );
       texture.center.set(0.5, 0.5);

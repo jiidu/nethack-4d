@@ -4,8 +4,17 @@
 // tokens plus the few components that hard-code the old blue accent. The 3D
 // view and status colours (HP, Pw, map) are left alone.
 
-// Bundled fonts (SIL OFL, licences in src/assets/fonts): Inconsolata, an open
-// console face in the manner of Consolas, and MedievalSharp for titles.
+// Bundled fonts (SIL OFL, licences in src/assets/fonts): VT323, a CRT
+// terminal face for all UI text, Inconsolata as its fallback, and
+// MedievalSharp for titles.
+@font-face {
+  font-family: "NH4D Retro";
+  src: url("../assets/fonts/VT323.ttf") format("truetype");
+  // VT323 draws small for its em box; match the old console text size.
+  size-adjust: 125%;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "NH4D Console";
   src: url("../assets/fonts/Inconsolata.ttf") format("truetype");
@@ -27,8 +36,9 @@
   --rt-dim: #8a8a8a;
   --rt-line: #b0b0b0;
   --rt-line-dim: #5a5a5a;
-  --rt-font: "NH4D Console", Consolas, "Lucida Console", "DejaVu Sans Mono",
-    monospace;
+  --rt-font: "NH4D Retro", "NH4D Console", Consolas, "Lucida Console",
+    "DejaVu Sans Mono", monospace;
+  --rt-title-font: "NH4D Medieval", var(--rt-font);
 
   --nh3d-ui-font-family: var(--rt-font);
   --nh3d-ui-panel-bg: rgba(0, 0, 0, 0.94);
@@ -84,6 +94,16 @@
   border-radius: 0 !important;
   box-shadow: none !important;
   text-shadow: none !important;
+}
+
+// Titles in the medieval face for atmosphere; body text stays monospace so
+// NetHack's column-aligned menus keep lining up.
+.nh3d-dialog :is(h1, h2, h3),
+.nh3d-options-title,
+.nh3d-character-panel-title,
+.nh3d-pause-menu-title {
+  font-family: var(--rt-title-font) !important;
+  letter-spacing: 0.04em;
 }
 
 // Headings and labels: plain bright or grey text instead of the blue accent.

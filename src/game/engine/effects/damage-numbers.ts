@@ -132,7 +132,7 @@ export class DamageNumbers {
   ): { canvas: HTMLCanvasElement; aspectRatio: number } {
     const height = 256;
     const fontSize = Math.floor(height * 0.52);
-    const fontSpec = `600 ${fontSize}px "Roboto Condensed", "Segoe UI", "Segoe UI Variable", sans-serif`;
+    const fontSpec = `${fontSize}px "NH4D Retro", "Roboto Condensed", "Segoe UI", sans-serif`;
     const measureCanvas = document.createElement("canvas");
     measureCanvas.width = height;
     measureCanvas.height = height;
