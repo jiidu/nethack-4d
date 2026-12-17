@@ -18,6 +18,7 @@ import type { Camera } from "../camera/camera";
 import type { DamageFlashes } from "../effects/damage-flashes";
 import type { EngineState } from "../runtime/engine-state";
 import type { GlyphTextures } from "./glyph-textures";
+import { resolveDungeonMossVariant } from "./glyph-textures";
 import type { Lighting } from "./lighting";
 import type { MovementInput } from "../input/movement-input";
 import type { PlayerMovement } from "../world/player-movement";
@@ -311,13 +312,18 @@ export class TileMaterials {
         ? glyphBackgroundColorHex
         : null;
 
+    const tileMossVariant = resolveDungeonMossVariant(
+      tileTextureMaterialKind,
+      tileTextureX,
+      tileTextureY,
+    );
     let textureKey: string;
     if (useSolidColor) {
       textureKey = `solid:${resolvedSolidColorHex.toLowerCase()}`;
     } else if (useTiles) {
       textureKey = resolvedVultureLookupKey
         ? `vtile:${resolvedVultureLookupKey}|mk:${tileTextureMaterialKindKey}|${clampedDarken.toFixed(3)}`
-        : `tile:${tileIndex}|sg:${tileTextureSourceGlyphKey}|mk:${tileTextureMaterialKindKey}|${tileUseBackgroundReferenceTileKey}|${tileTextureForceBackgroundRemovalKey}|ug:${floorUnderlayGlyphKey}|ui:${floorUnderlayTileIndexKey}|${floorUnderlayUseBackgroundReferenceTileKey}|umk:${floorUnderlayMaterialKindKey}|${clampedDarken.toFixed(3)}`;
+        : `tile:${tileIndex}|sg:${tileTextureSourceGlyphKey}|mk:${tileTextureMaterialKindKey}|${tileUseBackgroundReferenceTileKey}|${tileTextureForceBackgroundRemovalKey}|ug:${floorUnderlayGlyphKey}|ui:${floorUnderlayTileIndexKey}|${floorUnderlayUseBackgroundReferenceTileKey}|umk:${floorUnderlayMaterialKindKey}|${clampedDarken.toFixed(3)}|moss:${tileMossVariant}`;
     } else {
       textureKey = `${baseColorHex}|${glyphChar}|${textColor}|${clampedDarken.toFixed(3)}|${drawFloorGrid ? 1 : 0}|bg:${resolvedGlyphBackgroundColorHex ?? "none"}`;
     }
@@ -354,6 +360,7 @@ export class TileMaterials {
               floorUnderlayMaterialKind,
               vultureLookup:
                 resolvedVultureLookup as VultureWallProjectionLookup | null,
+              mossVariant: tileMossVariant,
             }), // Pass false: map tiles are opaque
         );
       } else {
