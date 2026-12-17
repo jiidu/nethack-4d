@@ -231,6 +231,8 @@ type CmapIndexProfile = {
   fountain: ReadonlySet<number>;
   water: ReadonlySet<number>;
   tombstone: ReadonlySet<number>;
+  altar: ReadonlySet<number>;
+  throne: ReadonlySet<number>;
   trapRanges: ReadonlyArray<readonly [number, number]>;
 };
 
@@ -246,6 +248,8 @@ const LEGACY_367_CMAP_PROFILE: CmapIndexProfile = {
   fountain: new Set<number>([31]),
   water: new Set<number>([32, 34, 41]),
   tombstone: new Set<number>([28]),
+  altar: new Set<number>([27]),
+  throne: new Set<number>([29]),
   trapRanges: [[42, 64]],
 };
 
@@ -261,6 +265,8 @@ const NH5_SPLIT_CMAP_PROFILE: CmapIndexProfile = {
   fountain: new Set<number>([37]),
   water: new Set<number>([38, 40, 41, 48]),
   tombstone: new Set<number>([34]),
+  altar: new Set<number>([33]),
+  throne: new Set<number>([35]),
   trapRanges: [[49, 73]],
 };
 
@@ -275,6 +281,22 @@ export function isSinkCmapGlyph(glyph: number): boolean {
   return (
     cmapIndex !== null && getActiveCmapIndexProfile().sink.has(cmapIndex)
   );
+}
+
+/** Dungeon features the player must stand on to use (quaff, sit, pray...). */
+export type StandOnFeatureKind = "fountain" | "sink" | "altar" | "throne";
+
+export function getStandOnFeatureKindForCmapGlyph(
+  glyph: number,
+): StandOnFeatureKind | null {
+  const cmapIndex = getCmapIndex(glyph, null);
+  if (cmapIndex === null) return null;
+  const profile = getActiveCmapIndexProfile();
+  if (profile.fountain.has(cmapIndex)) return "fountain";
+  if (profile.sink.has(cmapIndex)) return "sink";
+  if (profile.altar.has(cmapIndex)) return "altar";
+  if (profile.throne.has(cmapIndex)) return "throne";
+  return null;
 }
 
 export function isIronBarsCmapGlyph(glyph: number): boolean {
