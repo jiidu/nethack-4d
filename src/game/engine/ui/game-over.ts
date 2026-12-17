@@ -1,4 +1,5 @@
 import type {
+  GameOverEnding,
   GameOverPostmortemReportId,
   GameOverPostmortemReports,
   GameOverState,
@@ -104,6 +105,61 @@ export class GameOver {
 
   gameOverUiRevealBlocked: boolean = false;
 
+  /** How the current or most recent run ended. */
+  ending: GameOverEnding = "death";
+
+  /** Deepest dungeon level seen this run. */
+  deepestLevel: number = 0;
+
+  /**
+   * Set when NetHack asks whether to climb out of the dungeon or to quit.
+   * The game can only end that way on the same turn; a later game over is a
+   * death (the player answered no, then kept playing).
+   */
+  private pendingLeaveIntent: { ending: Exclude<GameOverEnding, "death">; turn: number } | null = null;
+
+  /** When this session's play started (first status update). */
+  private runStartedAtMs: number | null = null;
+
+  private elapsedSeconds: number | null = null;
+
+  noteDepth(dlevel: number): void {
+    if (this.runStartedAtMs === null) {
+      this.runStartedAtMs = Date.now();
+    }
+    if (Number.isFinite(dlevel) && dlevel > this.deepestLevel) {
+      this.deepestLevel = Math.trunc(dlevel);
+    }
+  }
+
+  noteQuestionForEnding(questionText: string, turn: number): void {
+    const normalized = String(questionText || "").toLowerCase();
+    if (/there will be no return|leave the dungeon/.test(normalized)) {
+      this.pendingLeaveIntent = { ending: "escaped", turn };
+    } else if (/really quit/.test(normalized)) {
+      this.pendingLeaveIntent = { ending: "quit", turn };
+    }
+  }
+
+  /** Decides how the run ended, once, as the game-over sequence starts. */
+  resolveEndingAtGameOverStart(turn: number): GameOverEnding {
+    const intent = this.pendingLeaveIntent;
+    this.pendingLeaveIntent = null;
+    this.ending = intent && intent.turn === turn ? intent.ending : "death";
+    this.elapsedSeconds =
+      this.runStartedAtMs === null ? null : Math.max(0, Math.round((Date.now() - this.runStartedAtMs) / 1000));
+    return this.ending;
+  }
+
+  private buildEndingFields(active: boolean) {
+    return {
+      ending: active ? this.ending : ("death" as GameOverEnding),
+      deepestLevel: this.deepestLevel,
+      elapsedSeconds: this.elapsedSeconds,
+      introPending: active && this.ending === "escaped" && this.gameOverUiRevealBlocked,
+    };
+  }
+
   cloneGameOverPostmortemReports(
     reports: GameOverPostmortemReports | null | undefined,
   ): GameOverPostmortemReports {
@@ -128,6 +184,7 @@ export class GameOver {
     }
     this.gameOverState = {
       ...this.gameOverState,
+      ...this.buildEndingFields(true),
       postmortemReports: this.cloneGameOverPostmortemReports(
         this.postmortemReports,
       ),
@@ -271,6 +328,7 @@ export class GameOver {
     }
     this.gameOverState = {
       active: nextActive,
+      ...this.buildEndingFields(nextActive),
       deathMessage: deathMessage && deathMessage.trim() ? deathMessage : null,
       promptReady: nextPromptReady,
       tombstoneLines:
@@ -281,6 +339,8 @@ export class GameOver {
       telemetry: nextTelemetry,
     };
     if (!nextActive) {
+      this.runStartedAtMs = null;
+      this.deepestLevel = 0;
       this.dependencies.combatAttribution.hasTriggeredPlayerDeathEffect = false;
       this.clearGameOverUiRevealDelayState();
     }
@@ -320,6 +380,10 @@ export class GameOver {
     }
     this.gameOverUiRevealBlocked = false;
     this.flushDeferredGameOverUiReveal();
+    if (this.gameOverState.introPending) {
+      this.gameOverState = { ...this.gameOverState, introPending: false };
+      this.dependencies.engineState.uiAdapter.setGameOver({ ...this.gameOverState });
+    }
     return true;
   }
 

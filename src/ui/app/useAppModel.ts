@@ -2306,6 +2306,9 @@ export function useAppModel() {
       newGamePromptYesButtonRef,
       dismissNewGamePromptUntilInteraction,
       newGamePromptNoButtonRef,
+      gameOver,
+      playerStats,
+      openTopScoresDialog,
     },
     directionDialog: {
       directionQuestion,

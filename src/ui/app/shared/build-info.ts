@@ -17,8 +17,8 @@ export const nh3dBuildDate =
 
 /**
  * Version shown on screen at all times: package.json version plus build date,
- * e.g. v0.1.0-16-12-2026. Bump the package.json patch number (0.1.0 -> 0.1.1
- * -> 0.1.2) for each release.
+ * e.g. v0.1.33-17-12-2026. Bump the package.json patch number (0.1.33 ->
+ * 0.1.34 -> ...) in every commit.
  */
 export const nh3dBuildLabel = nh3dBuildDate
   ? `v${nh3dAppVersion}-${nh3dBuildDate}`

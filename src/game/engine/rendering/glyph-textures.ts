@@ -4,6 +4,7 @@ import {
   resolveTerminalWallStrokeWidth
 } from "../../terminal/terminal-display";
 import type { TileMaterialKind } from "../../glyphs";
+import { getTrapLookKindForCmapGlyph, type TrapLookKind } from "../../glyphs/behavior";
 import type { GlyphOverlay, GlyphOverlayMap } from "../../types";
 import {
   isNh3dTilesetCombinedBackgroundRemovalForced,
@@ -753,6 +754,15 @@ export class GlyphTextures {
       } else if (dungeonSurface === "wall") {
         this.applyDungeonStoneWallGrade(context, size, height);
       }
+      const trapLook =
+        materialKind === "trap" && typeof sourceContext.sourceGlyph === "number"
+          ? getTrapLookKindForCmapGlyph(sourceContext.sourceGlyph)
+          : null;
+      if (trapLook) {
+        // Replace the tileset's trap icon with a trap built into the floor.
+        this.drawDungeonCobblestoneFloor(context, size, height, false);
+        drawDungeonTrap(context, size, height, trapLook);
+      }
       if (dungeonSurface) {
         const mossVariant = Math.trunc(Number(sourceContext.mossVariant) || 0);
         if (mossVariant > 0) {
@@ -1241,4 +1251,158 @@ export class GlyphTextures {
     }
     return true;
   }
+}
+
+/**
+ * Draws a trap as part of the floor (on a 32-unit grid scaled to the tile):
+ * a pressure plate, loose boards, iron jaws, a pit, a hole, carved runes or a
+ * web, rather than a picture of what the trap does.
+ */
+function drawDungeonTrap(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  kind: TrapLookKind,
+): void {
+  const sx = width / 32;
+  const sy = height / 32;
+  const px = (x: number, y: number, w: number, h: number, color: string) => {
+    context.fillStyle = color;
+    context.fillRect(Math.round(x * sx), Math.round(y * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy)));
+  };
+  context.save();
+  context.globalCompositeOperation = "source-over";
+  context.globalAlpha = 1;
+  switch (kind) {
+    case "plate": {
+      // A square slab set into the floor, its seam a dark groove.
+      px(8, 8, 16, 16, "#211a14");
+      px(9, 9, 14, 14, "#5f5548");
+      px(9, 9, 14, 1, "#786c5c");
+      px(9, 9, 1, 14, "#716553");
+      px(9, 22, 14, 1, "#3d352c");
+      px(22, 9, 1, 14, "#40382f");
+      px(12, 13, 3, 1, "#5d5347");
+      px(17, 18, 4, 1, "#5d5347");
+      for (const [x, y] of [[11, 11], [20, 11], [11, 20], [20, 20]]) {
+        px(x, y, 1, 1, "#2a221b");
+      }
+      break;
+    }
+    case "squeaky": {
+      // Three loose, worn boards laid over the stone.
+      const boards: Array<[number, string, string]> = [
+        [8, "#6b4a2c", "#8a6440"],
+        [14, "#5f4127", "#7c5937"],
+        [20, "#694829", "#86603b"],
+      ];
+      px(6, 7, 20, 19, "#1d1610");
+      for (const [y, base, light] of boards) {
+        px(7, y, 18, 5, base);
+        px(7, y, 18, 1, light);
+        px(7, y + 4, 18, 1, "#3e2a19");
+        px(10, y + 2, 5, 1, "#4f3620");
+        px(18, y + 1, 4, 1, "#4f3620");
+        px(8, y + 2, 1, 1, "#2a1c10");
+        px(23, y + 2, 1, 1, "#2a1c10");
+      }
+      break;
+    }
+    case "bear": {
+      // Open iron jaws with a trigger plate in the middle.
+      context.lineWidth = Math.max(1, 2 * sx);
+      context.strokeStyle = "#2b2a2b";
+      context.beginPath();
+      context.ellipse(16 * sx, 16 * sy, 10 * sx, 8 * sy, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.lineWidth = Math.max(1, sx);
+      context.strokeStyle = "#8a8a88";
+      context.beginPath();
+      context.ellipse(16 * sx, 15.5 * sy, 10 * sx, 8 * sy, 0, Math.PI, Math.PI * 2);
+      context.stroke();
+      for (let i = 0; i < 12; i += 1) {
+        const angle = (i / 12) * Math.PI * 2;
+        const x = 16 + Math.cos(angle) * 8;
+        const y = 16 + Math.sin(angle) * 6.3;
+        px(x - 0.5, y - 0.5, 1.5, 1.5, "#a9a7a1");
+      }
+      px(13, 13, 6, 6, "#3b3733");
+      px(14, 14, 4, 4, "#5c564e");
+      px(5, 15, 3, 2, "#4a4642");
+      px(24, 15, 3, 2, "#4a4642");
+      break;
+    }
+    case "pit":
+    case "hole": {
+      // A ragged opening that falls away into darkness.
+      const deep = kind === "hole";
+      const rx = deep ? 10.5 : 11.5;
+      const ry = deep ? 9.5 : 10.5;
+      const rings: Array<[number, string]> = deep
+        ? [[1, "#2a221b"], [0.82, "#0d0a08"], [0.6, "#000000"]]
+        : [[1, "#2a221b"], [0.86, "#1a1411"], [0.62, "#0e0b09"], [0.35, "#060504"]];
+      for (const [scale, color] of rings) {
+        context.fillStyle = color;
+        context.beginPath();
+        for (let i = 0; i < 18; i += 1) {
+          const angle = (i / 18) * Math.PI * 2;
+          const jag = 0.86 + 0.14 * Math.abs(Math.sin(i * 2.7 + 1.3));
+          const x = (16 + Math.cos(angle) * rx * scale * jag) * sx;
+          const y = (16 + Math.sin(angle) * ry * scale * jag) * sy;
+          if (i === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        }
+        context.closePath();
+        context.fill();
+      }
+      // Lit upper lip of the far wall.
+      px(9, 7, 14, 1, "#3d342b");
+      break;
+    }
+    case "runes": {
+      // A faint carved circle with runes, glowing a little.
+      context.lineWidth = Math.max(1, sx);
+      context.strokeStyle = "rgba(120, 150, 210, 0.75)";
+      context.beginPath();
+      context.arc(16 * sx, 16 * sy, 10 * sx, 0, Math.PI * 2);
+      context.stroke();
+      context.strokeStyle = "rgba(90, 115, 175, 0.6)";
+      context.beginPath();
+      context.arc(16 * sx, 16 * sy, 6.5 * sx, 0, Math.PI * 2);
+      context.stroke();
+      const glow = "rgba(150, 180, 235, 0.85)";
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (i / 6) * Math.PI * 2 + 0.3;
+        const x = 16 + Math.cos(angle) * 8.2;
+        const y = 16 + Math.sin(angle) * 8.2;
+        px(x - 0.5, y - 1, 1, 2, glow);
+        px(x - 0.5 + (i % 2 ? 1 : -1), y - 1, 1, 1, glow);
+      }
+      px(15, 15, 2, 2, glow);
+      break;
+    }
+    case "web": {
+      // Grey strands spun between the stones.
+      context.lineWidth = Math.max(1, 0.8 * sx);
+      context.strokeStyle = "rgba(205, 205, 200, 0.7)";
+      context.beginPath();
+      for (let i = 0; i < 8; i += 1) {
+        const angle = (i / 8) * Math.PI * 2 + 0.2;
+        context.moveTo(16 * sx, 16 * sy);
+        context.lineTo((16 + Math.cos(angle) * 15) * sx, (16 + Math.sin(angle) * 15) * sy);
+      }
+      for (const radius of [4, 8, 12]) {
+        for (let i = 0; i <= 8; i += 1) {
+          const angle = (i / 8) * Math.PI * 2 + 0.2;
+          const x = (16 + Math.cos(angle) * radius) * sx;
+          const y = (16 + Math.sin(angle) * radius) * sy;
+          if (i === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        }
+      }
+      context.stroke();
+      break;
+    }
+  }
+  context.restore();
 }

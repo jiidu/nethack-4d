@@ -10313,23 +10313,23 @@ button.nh3d-technique-row {
   }
 
   @media (orientation: landscape) and (pointer: coarse) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     justify-content: start;
 
     &.is-extended,
     &.is-fixed-layout {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       justify-content: start;
     }
   }
 
   :root.nh3d-force-touch-layout-landscape & {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     justify-content: start;
 
     &.is-extended,
     &.is-fixed-layout {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       justify-content: start;
     }
   }
@@ -10483,4 +10483,227 @@ button.nh3d-technique-row {
 
 .nh3d-mobile-actions-sheet[data-mode="extended"] .nh3d-mobile-actions-customize {
   display: none;
+}
+
+/* Ending shown when the hero climbs out of the dungeon. */
+.nh3d-escape-ending-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.82);
+  animation: nh3d-escape-fade-in 0.8s ease-out both;
+  opacity: 0;
+}
+
+.nh3d-escape-records-row {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+.nh3d-escape-ending {
+  width: min(620px, 100%);
+  padding: 18px;
+  border: 1px solid rgba(181, 201, 226, 0.24);
+  border-radius: 10px;
+  background: #05080f;
+  color: var(--nh3d-ui-text, #e6edf6);
+  text-align: center;
+
+  .nh3d-escape-scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 320 / 120;
+    border: 1px solid rgba(181, 201, 226, 0.24);
+    border-radius: 8px;
+    image-rendering: pixelated;
+    overflow: hidden;
+  }
+
+  .nh3d-escape-sky-top {
+    stop-color: #0b1026;
+    animation: nh3d-escape-sky-top 5s ease-out forwards;
+  }
+  .nh3d-escape-sky-mid {
+    stop-color: #1d1f45;
+    animation: nh3d-escape-sky-mid 5s ease-out forwards;
+  }
+  .nh3d-escape-sky-low {
+    stop-color: #3a2a4a;
+    animation: nh3d-escape-sky-low 5s ease-out forwards;
+  }
+
+  .nh3d-escape-stars {
+    animation: nh3d-escape-fade-out 4s ease-in forwards;
+  }
+
+  .nh3d-escape-sun {
+    transform: translateY(40px);
+    animation: nh3d-escape-sunrise 5s ease-out forwards;
+  }
+
+  .nh3d-escape-birds {
+    transform: translate(150px, 40px);
+    opacity: 0;
+    animation: nh3d-escape-birds 9s linear 2.5s infinite;
+  }
+
+  .nh3d-escape-hero {
+    transform: translate(74px, 114px);
+    animation: nh3d-escape-hero 4.5s ease-in-out 0.6s forwards;
+  }
+
+  .nh3d-escape-title {
+    margin: 12px 0 6px;
+    font-family: var(--rt-title-font, inherit);
+    font-size: 1.6em;
+    letter-spacing: 0.04em;
+    color: #ffd77a;
+    text-shadow: 0 0 12px rgba(255, 190, 90, 0.45);
+    opacity: 0;
+    animation: nh3d-escape-fade-in 1.2s ease-out 1.5s forwards;
+  }
+
+  .nh3d-escape-story {
+    margin: 0 0 12px;
+    line-height: 1.35;
+    opacity: 0;
+    animation: nh3d-escape-fade-in 1.2s ease-out 2.4s forwards;
+  }
+
+  .nh3d-escape-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 6px;
+    margin: 0 0 12px;
+    opacity: 0;
+    animation: nh3d-escape-fade-in 1.2s ease-out 3.1s forwards;
+
+    > div {
+      padding: 6px 4px;
+      border: 1px solid rgba(181, 201, 226, 0.18);
+      border-radius: 6px;
+      background: rgba(7, 17, 31, 0.55);
+    }
+
+    dt {
+      font-size: 0.8em;
+      opacity: 0.75;
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: 1.25em;
+      color: #ffe2a0;
+    }
+  }
+
+  .nh3d-escape-continue {
+    min-width: 140px;
+    opacity: 0;
+    animation: nh3d-escape-fade-in 1s ease-out 3.6s forwards;
+  }
+}
+
+@keyframes nh3d-escape-sky-top {
+  to { stop-color: #4f7fc4; }
+}
+@keyframes nh3d-escape-sky-mid {
+  to { stop-color: #e9a46e; }
+}
+@keyframes nh3d-escape-sky-low {
+  to { stop-color: #ffd59a; }
+}
+@keyframes nh3d-escape-sunrise {
+  to { transform: translateY(0); }
+}
+@keyframes nh3d-escape-fade-out {
+  to { opacity: 0; }
+}
+@keyframes nh3d-escape-fade-in {
+  to { opacity: 1; }
+}
+@keyframes nh3d-escape-hero {
+  0% { transform: translate(74px, 114px); }
+  35% { transform: translate(74px, 100px); }
+  100% { transform: translate(128px, 101px); }
+}
+@keyframes nh3d-escape-birds {
+  0% { transform: translate(140px, 42px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(330px, 16px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nh3d-escape-ending * {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+ * Desktop message log: a low chat-style strip at the bottom centre instead of
+ * a boxed panel in the top-left corner. Newest message at the bottom and
+ * brightest, older ones fading, on a soft see-through backdrop.
+ */
+.top-left-ui.with-stats:not(.nh3d-terminal-log-gutter-panel) {
+  top: auto;
+  bottom: calc(18px + var(--nh3d-safe-area-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 420px));
+  max-width: none;
+  padding: 10px 16px 8px;
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+  background: radial-gradient(
+    ellipse 75% 100% at 50% 100%,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.38) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+
+  #game-status {
+    display: none;
+  }
+
+  #game-log {
+    display: flex;
+    flex-direction: column-reverse;
+    width: 100%;
+    max-height: calc(7.6em * var(--nh3d-desktop-log-window-scale, 1));
+    overflow-y: auto;
+    pointer-events: auto;
+    font-size: nh3d-scale-font(17px);
+    line-height: 1.3;
+    text-align: center;
+    text-shadow:
+      0 1px 0 #000,
+      0 0 6px rgba(0, 0, 0, 0.9);
+    scrollbar-width: none;
+    mask-image: linear-gradient(180deg, transparent 0, #000 1.6em);
+
+    > div {
+      color: rgba(225, 232, 240, 0.55);
+      transition: color 0.4s ease;
+    }
+
+    > div:nth-child(2),
+    > div:nth-child(3) {
+      color: rgba(225, 232, 240, 0.78);
+    }
+
+    > div:first-child {
+      color: #fff6dc;
+    }
+  }
 }

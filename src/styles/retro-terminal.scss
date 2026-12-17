@@ -251,7 +251,9 @@ body,
 }
 
 // In-game panels: message log, minimap frame and the desktop action buttons.
-.top-left-ui,
+// (The desktop message log is a borderless strip, styled in app.scss.)
+.top-left-ui:not(.with-stats),
+.top-left-ui.nh3d-terminal-log-gutter-panel,
 .nh3d-minimap {
   background: rgba(0, 0, 0, 0.82) !important;
   border: 1px solid var(--rt-line-dim) !important;

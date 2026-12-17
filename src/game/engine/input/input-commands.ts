@@ -485,7 +485,7 @@ export class InputCommands {
         this.sendInput(".", submitOptions);
         break;
       case "search":
-        this.sendInput("s", submitOptions);
+        this.sendSearch(submitOptions);
         break;
       case "pickup":
         this.sendInput(",", submitOptions);
@@ -1315,6 +1315,11 @@ export class InputCommands {
     this.dependencies.engineState.session.sendInputSequence(inputs, { delayMs: options.delayMs });
   }
 
+  /**
+   * Run (Shift+move): NetHack's rush prefix, which moves until something
+   * interesting appears. With number_pad it is "5"; with vi-keys "5" would be
+   * a count, so the "G" prefix is used instead.
+   */
   sendForcedDirectionalInput(direction: string): void {
     if (!direction) {
       return;
@@ -1322,7 +1327,16 @@ export class InputCommands {
     this.dependencies.combatAttribution.pendingFpsHeldWeaponMeleeSwipeContext = null;
     this.dependencies.combatAttribution.updateDirectionalAttackContext(direction);
     this.dependencies.movementInput.armPlayerCliparoundInputCooldown();
-    this.sendInputSequence(["5", direction]);
+    this.sendInputSequence([this.numberPadModeEnabled ? "5" : "G", direction]);
+  }
+
+  /**
+   * Search the eight squares around the hero. NetHack itself says nothing
+   * when the search finds nothing, so announce it to make clear it happened.
+   */
+  sendSearch(options: { delayMs?: number } = {}): void {
+    this.dependencies.engineMessages.addGameMessage("You search the squares around you.");
+    this.sendInput("s", options);
   }
 
   /** NetHack's "fight" command: attack the adjacent square without ever moving. */

@@ -286,6 +286,42 @@ export function isSinkCmapGlyph(glyph: number): boolean {
 /** Dungeon features the player must stand on to use (quaff, sit, pray...). */
 export type StandOnFeatureKind = "fountain" | "sink" | "altar" | "throne";
 
+/** How a trap looks on the floor, grouped from NetHack's trap order. */
+export type TrapLookKind = "plate" | "squeaky" | "bear" | "pit" | "hole" | "runes" | "web";
+
+const TRAP_LOOK_BY_ORDER: readonly TrapLookKind[] = [
+  "plate", // arrow trap
+  "plate", // dart trap
+  "plate", // falling rock trap
+  "squeaky", // squeaky board
+  "bear", // bear trap
+  "plate", // land mine
+  "plate", // rolling boulder trap
+  "plate", // sleeping gas trap
+  "plate", // rust trap
+  "plate", // fire trap
+  "pit", // pit
+  "pit", // spiked pit
+  "hole", // hole
+  "hole", // trap door
+  "runes", // teleportation trap
+  "runes", // level teleporter
+  "runes", // magic portal
+  "web", // web
+  "plate", // statue trap
+  "runes", // magic trap
+  "runes", // anti-magic field
+  "runes", // polymorph trap
+];
+
+export function getTrapLookKindForCmapGlyph(glyph: number): TrapLookKind | null {
+  const cmapIndex = getCmapIndex(glyph, null);
+  if (cmapIndex === null) return null;
+  const [start, end] = getActiveCmapIndexProfile().trapRanges[0];
+  if (cmapIndex < start || cmapIndex > end) return null;
+  return TRAP_LOOK_BY_ORDER[cmapIndex - start] ?? "runes";
+}
+
 export function getStandOnFeatureKindForCmapGlyph(
   glyph: number,
 ): StandOnFeatureKind | null {

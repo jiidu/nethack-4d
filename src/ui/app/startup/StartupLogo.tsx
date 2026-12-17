@@ -144,17 +144,78 @@ function drawLogo(canvas: HTMLCanvasElement): void {
   context.putImageData(image, 0, 0);
 }
 
+const shineIntervalMs = 6500;
+const shineDurationMs = 1100;
+
+/**
+ * Every few seconds a slanted band of light sweeps across the letters. The
+ * finished logo is kept and the band is painted over it with source-atop, so
+ * only the lettering catches the light.
+ */
+function startLogoShine(canvas: HTMLCanvasElement): () => void {
+  const context = canvas.getContext("2d");
+  if (!context) return () => undefined;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    return () => undefined;
+  }
+  const base = context.getImageData(0, 0, logoWidth, logoHeight);
+  const startMs = performance.now() + 1200;
+  let frame = 0;
+  let shining = false;
+  const tick = (nowMs: number) => {
+    frame = requestAnimationFrame(tick);
+    const elapsed = nowMs - startMs;
+    const phase = elapsed < 0 ? -1 : elapsed % shineIntervalMs;
+    if (phase < 0 || phase > shineDurationMs) {
+      if (shining) {
+        context.putImageData(base, 0, 0);
+        shining = false;
+      }
+      return;
+    }
+    shining = true;
+    const progress = phase / shineDurationMs;
+    const bandWidth = 46;
+    const slant = 60;
+    const centre = -bandWidth - slant + progress * (logoWidth + 2 * (bandWidth + slant));
+    context.putImageData(base, 0, 0);
+    context.save();
+    context.globalCompositeOperation = "source-atop";
+    const gradient = context.createLinearGradient(centre - bandWidth, 0, centre + bandWidth, 0);
+    gradient.addColorStop(0, "rgba(255, 244, 200, 0)");
+    gradient.addColorStop(0.45, "rgba(255, 244, 200, 0.55)");
+    gradient.addColorStop(0.5, "rgba(255, 255, 240, 0.85)");
+    gradient.addColorStop(0.55, "rgba(255, 244, 200, 0.55)");
+    gradient.addColorStop(1, "rgba(255, 244, 200, 0)");
+    context.fillStyle = gradient;
+    // Lean the band: shift it right towards the top of the logo.
+    context.setTransform(1, 0, -slant / logoHeight, 1, slant, 0);
+    context.fillRect(centre - bandWidth, 0, bandWidth * 2, logoHeight);
+    context.restore();
+  };
+  frame = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(frame);
+    context.putImageData(base, 0, 0);
+  };
+}
+
 export function StartupLogo({ asciiLogoVisible }: StartupLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (!asciiLogoVisible) return;
     let cancelled = false;
+    let stopShine: (() => void) | null = null;
     void loadLogoFont().then(() => {
-      if (!cancelled && canvasRef.current) drawLogo(canvasRef.current);
+      if (!cancelled && canvasRef.current) {
+        drawLogo(canvasRef.current);
+        stopShine = startLogoShine(canvasRef.current);
+      }
     });
     return () => {
       cancelled = true;
+      stopShine?.();
     };
   }, [asciiLogoVisible]);
 

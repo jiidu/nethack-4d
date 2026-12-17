@@ -101,6 +101,7 @@ export interface KeyboardInputDependencies {
     | "ctrlInputPrefix"
     | "metaInputPrefix"
     | "numberPadModeEnabled"
+    | "sendSearch"
     | "sendForcedDirectionalInput"
     | "sendInput"
     | "sendMouseInput"
@@ -699,7 +700,7 @@ export class KeyboardInput {
         (event.key === "f" || event.key === "F")
       ) {
         event.preventDefault();
-        this.dependencies.inputCommands.sendInput("s");
+        this.dependencies.inputCommands.sendSearch();
         return;
       }
     }

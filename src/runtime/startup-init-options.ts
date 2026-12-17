@@ -309,7 +309,7 @@ export const startupInitOptionDefinitions: ReadonlyArray<StartupInitOptionDefini
       label: startupStrings.options.mention_walls.label,
       description: startupStrings.options.mention_walls.description,
       control: "boolean",
-      defaultValue: false,
+      defaultValue: true,
       supportedRuntimeVersions: ["3.6.7", "5.0"],
     },
     // {

@@ -4,7 +4,7 @@ import {
   commonStrings,
   t
 } from "../shared/translations";
-import type { NewGamePromptState } from "../../../game/ui-types";
+import type { GameOverState, NewGamePromptState, PlayerStatsSnapshot } from "../../../game/ui-types";
 
 
 export interface NewGameDialogProps {
@@ -18,6 +18,9 @@ export interface NewGameDialogProps {
   newGamePromptYesButtonRef: React.MutableRefObject<HTMLButtonElement | null>;
   dismissNewGamePromptUntilInteraction: () => void;
   newGamePromptNoButtonRef: React.MutableRefObject<HTMLButtonElement | null>;
+  gameOver: GameOverState;
+  playerStats: PlayerStatsSnapshot;
+  openTopScoresDialog: () => void;
 }
 
 export function NewGameDialog({
@@ -31,7 +34,11 @@ export function NewGameDialog({
   newGamePromptYesButtonRef,
   dismissNewGamePromptUntilInteraction,
   newGamePromptNoButtonRef,
+  gameOver,
+  playerStats,
+  openTopScoresDialog,
 }: NewGameDialogProps) {
+  const showEscapeEnding = gameOver.active && gameOver.ending === "escaped";
   return (
     <AnimatedDialog
       className={`nh3d-dialog nh3d-dialog-question nh3d-dialog-fixed-actions nh3d-dialog-has-mobile-close nh3d-dialog-new-game${gameOverDialogShowsTombstone ? " nh3d-dialog-below-logo" : ""
@@ -47,7 +54,21 @@ export function NewGameDialog({
       <div className="nh3d-question-text">
         {t.dialogs.newGamePrompt.title}
       </div>
-      {gameOverTombstoneLines.length > 0 ? (
+      {showEscapeEnding ? (
+        <div className="nh3d-escape-records-row">
+          <button
+            className="nh3d-menu-action-button"
+            type="button"
+            onClick={() => {
+              dismissNewGamePromptUntilInteraction();
+              openTopScoresDialog();
+            }}
+          >
+            {t.dialogs.newGamePrompt.escapedRecords}
+          </button>
+        </div>
+      ) : null}
+      {gameOverTombstoneLines.length > 0 && !showEscapeEnding ? (
         <pre className="nh3d-game-over-tombstone">
           {gameOverTombstoneLines.join("\n")}
         </pre>

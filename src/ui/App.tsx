@@ -10,6 +10,7 @@ import { VariantDialog } from "./app/startup/VariantDialog";
 import { StartupMenuDialog } from "./app/startup/StartupMenuDialog";
 import { ResumeGameDialog } from "./app/startup/ResumeGameDialog";
 import { TopScoresDialog } from "./app/scores/TopScoresDialog";
+import { EscapeEndingScene } from "./app/startup/EscapeEndingScene";
 import { TopScoreDetailDialog } from "./app/scores/TopScoreDetailDialog";
 import { RandomCharacterDialog } from "./app/startup/RandomCharacterDialog";
 import { CreateCharacterDialog } from "./app/startup/CreateCharacterDialog";
@@ -84,6 +85,7 @@ export default function App(): JSX.Element {
       <QuestionDialog {...model.questionDialog} />
       <RuntimeErrorDialog {...model.runtimeErrorDialog} />
       <NewGameDialog {...model.newGameDialog} />
+      <EscapeEndingScene gameOver={model.newGameDialog.gameOver} playerStats={model.newGameDialog.playerStats} />
       <DirectionDialog {...model.directionDialog} />
       <CharacterInfoDialog {...model.characterInfoDialog} />
       <InventoryDialog {...model.inventoryDialog} />

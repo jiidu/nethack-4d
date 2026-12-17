@@ -1439,6 +1439,17 @@ export const fiOverrides: LocaleOverrides<TranslationDictionary> = {
         closeLabel: "Sulje uuden pelin kehote",
         title: "Palataanko päävalikkoon?",
         reasonFallback: "Peli ohi",
+        escapedTitle: "Pääsit pakoon luolastosta!",
+        escapedHeroFallback: "Sankari",
+        escapedStory:
+          "{name} nousee viimeiset portaat aamunkoittoon vietettyään maan alla {time}. Hän pääsi luolaston tasolle {depth}, kukisti {kills} vihollista ja kantoi pintaan {gold} kultarahaa.",
+        escapedStatTime: "Aika",
+        escapedStatDepth: "Syvin taso",
+        escapedStatLevel: "Kokemustaso",
+        escapedStatKills: "Kukistetut viholliset",
+        escapedStatGold: "Kulta",
+        escapedRecords: "Näytä ennätykset",
+        escapedContinue: "Jatka",
       },
       direction: {
         cancelLabel: "Peruuta suuntakehote",
