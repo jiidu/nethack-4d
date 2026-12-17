@@ -304,6 +304,7 @@ export class TileMaterials {
             resolvedSolidColorHex,
             solidColorGridEnabled,
             solidColorGridDarknessPercent,
+            resolveCorridorWallVariant(tileTextureX, tileTextureY),
           )
         : null;
     const resolvedGlyphBackgroundColorHex =
@@ -1070,6 +1071,7 @@ export class TileMaterials {
     colorHex: string,
     gridEnabled: boolean,
     gridDarknessPercent: number,
+    corridorVariant: CorridorWallVariant | null = null,
   ): THREE.MeshLambertMaterial {
     const normalizedColor = String(colorHex || "")
       .trim()
@@ -1086,14 +1088,19 @@ export class TileMaterials {
         ),
       ),
     );
-    const cacheKey = `${normalizedColor}|grid:${gridEnabled ? 1 : 0}|dark:${normalizedDarkness}`;
+    const cacheKey = `${normalizedColor}|grid:${gridEnabled ? 1 : 0}|dark:${normalizedDarkness}|cv:${gridEnabled ? (corridorVariant ?? "none") : "none"}`;
     const cached = this.inferredDarkWallSolidColorMaterialCache.get(cacheKey);
     if (cached) {
       return cached.material;
     }
     const material = this.materials.dark_wall.clone();
     let texture: THREE.CanvasTexture | null = null;
-    if (gridEnabled) {
+    if (gridEnabled && corridorVariant !== null) {
+      // Timbered mine tunnel / rough rock instead of a flat grid block.
+      texture = createCorridorWallTexture(corridorVariant, normalizedColor);
+      material.map = texture;
+      material.color.set("#ffffff");
+    } else if (gridEnabled) {
       texture = this.createInferredDarkWallSolidColorGridTexture(
         normalizedColor,
         normalizedDarkness,
@@ -1112,4 +1119,132 @@ export class TileMaterials {
     });
     return material;
   }
+}
+
+export type CorridorWallVariant = "planks" | "post" | "rock" | "mossy_rock";
+
+/** Mostly timber with some bare and mossy rock, picked by map position. */
+export function resolveCorridorWallVariant(
+  tileX: number | null,
+  tileY: number | null,
+): CorridorWallVariant | null {
+  if (tileX === null || tileY === null) {
+    return null;
+  }
+  const roll = Math.floor(corridorHash(tileX, tileY, 911) * 8);
+  if (roll <= 2) return "planks";
+  if (roll <= 4) return "post";
+  if (roll <= 6) return "rock";
+  return "mossy_rock";
+}
+
+function corridorHash(x: number, y: number, seed: number): number {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2147483647)) >>> 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) & 0xffff) / 0xffff;
+}
+
+const CORRIDOR_TEXTURE_SIZE = 32;
+
+/**
+ * A 32px pixel-art face for the rock beside corridors. The configured wall
+ * colour only sets the overall brightness, so the dark FPS default and the
+ * bright overview default both keep their contrast with the floor.
+ */
+function createCorridorWallTexture(
+  variant: CorridorWallVariant,
+  colorHex: string,
+): THREE.CanvasTexture {
+  const n = CORRIDOR_TEXTURE_SIZE;
+  const canvas = document.createElement("canvas");
+  canvas.width = n;
+  canvas.height = n;
+  const context = canvas.getContext("2d");
+  const configured = new THREE.Color(colorHex);
+  const configuredLuminance =
+    configured.r * 0.299 + configured.g * 0.587 + configured.b * 0.114;
+  const brightness = THREE.MathUtils.clamp(0.45 + configuredLuminance * 0.6, 0.45, 1);
+  if (context) {
+    const image = context.createImageData(n, n);
+    const data = image.data;
+    const put = (x: number, y: number, rgb: readonly [number, number, number]) => {
+      const i = (y * n + x) * 4;
+      data[i] = Math.round(rgb[0] * brightness);
+      data[i + 1] = Math.round(rgb[1] * brightness);
+      data[i + 2] = Math.round(rgb[2] * brightness);
+      data[i + 3] = 255;
+    };
+    const shade = (
+      rgb: readonly [number, number, number],
+      amount: number,
+    ): [number, number, number] => [rgb[0] * amount, rgb[1] * amount, rgb[2] * amount];
+    const isWood = variant === "planks" || variant === "post";
+    for (let y = 0; y < n; y += 1) {
+      for (let x = 0; x < n; x += 1) {
+        if (isWood) {
+          // Four horizontal boards with dark gaps, streaky grain and nails.
+          const board = Math.floor(y / 8);
+          const inBoard = y % 8;
+          const boardTone = 0.85 + corridorHash(board, 0, 31) * 0.3;
+          const grain = corridorHash(Math.floor(x / 3) + board * 17, y, 53);
+          let rgb = shade([94, 64, 40], boardTone * (0.86 + grain * 0.22));
+          if (inBoard === 0) rgb = [34, 22, 14];
+          else if (inBoard === 1) rgb = shade(rgb, 1.12);
+          else if (inBoard === 7) rgb = shade(rgb, 0.72);
+          const seam = Math.floor(corridorHash(board, 1, 77) * 20) + 6;
+          if (x === seam && inBoard !== 0) rgb = [40, 26, 16];
+          if ((x === 2 || x === n - 3) && inBoard === 4) rgb = [150, 140, 126];
+          if (variant === "post" && x < 7) {
+            // Vertical support beam on the left edge.
+            const beamGrain = corridorHash(x, Math.floor(y / 4), 97);
+            rgb = shade([72, 48, 30], 0.85 + beamGrain * 0.2);
+            if (x === 0 || x === 6) rgb = [30, 20, 12];
+            else if (x === 1) rgb = shade(rgb, 1.15);
+            if (x === 3 && (y === 4 || y === n - 5)) rgb = [150, 140, 126];
+          }
+          put(x, y, rgb);
+        } else {
+          // Rough rock: big jittered cells with dark cracks between them.
+          let nearest = Infinity;
+          let second = Infinity;
+          let tone = 0;
+          for (let cy = -1; cy <= 2; cy += 1) {
+            for (let cx = -1; cx <= 2; cx += 1) {
+              const wx = ((cx % 2) + 2) % 2;
+              const wy = ((cy % 2) + 2) % 2;
+              const px = (cx + 0.2 + 0.6 * corridorHash(wx, wy, 3)) * (n / 2);
+              const py = (cy + 0.2 + 0.6 * corridorHash(wx, wy, 5)) * (n / 2);
+              const distance = Math.hypot(x + 0.5 - px, y + 0.5 - py);
+              if (distance < nearest) {
+                second = nearest;
+                nearest = distance;
+                tone = corridorHash(wx, wy, 9);
+              } else if (distance < second) {
+                second = distance;
+              }
+            }
+          }
+          const grit = corridorHash(x, y, 13) - 0.5;
+          let rgb = shade([98, 87, 75], 0.8 + tone * 0.3 + grit * 0.22);
+          const edge = second - nearest;
+          if (edge < 1.2) rgb = [26, 22, 19];
+          else if (edge < 2.4) rgb = shade(rgb, 0.78);
+          if (variant === "mossy_rock" && y > n * 0.55 + corridorHash(x, 0, 21) * 6) {
+            const moss = corridorHash(x, y, 29);
+            if (moss > 0.25) rgb = moss > 0.7 ? [74, 102, 42] : [46, 70, 30];
+          }
+          put(x, y, rgb);
+        }
+      }
+    }
+    context.putImageData(image, 0, 0);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.magFilter = THREE.NearestFilter;
+  texture.minFilter = THREE.NearestFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
 }
