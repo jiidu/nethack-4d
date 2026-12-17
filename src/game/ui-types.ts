@@ -209,8 +209,22 @@ export type InventoryDialogState = {
   contextActionsEnabled?: boolean;
 };
 
+/** How the run ended: killed, climbed out of the dungeon, or quit. */
+export type GameOverEnding = "death" | "escaped" | "quit";
+
 export type GameOverState = {
   active: boolean;
+  /** Defaults to "death" when absent. */
+  ending?: GameOverEnding;
+  /** Deepest dungeon level the hero reached during the run. */
+  deepestLevel?: number;
+  /** Real time played this session when the run ended, in seconds. */
+  elapsedSeconds?: number | null;
+  /**
+   * True while the escape scene is shown, before NetHack's own end-of-game
+   * questions are revealed.
+   */
+  introPending?: boolean;
   deathMessage: string | null;
   promptReady: boolean;
   tombstoneLines: string[] | null;

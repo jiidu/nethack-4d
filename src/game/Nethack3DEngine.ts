@@ -1129,6 +1129,10 @@ class Nethack3DEngine implements Nethack3DEngineController {
         if (this.systems.inputCommands.shouldCloseInventoryForPendingContextPrompt()) {
           this.systems.promptDialogs.hideInventoryDialog();
         }
+        this.systems.gameOver.noteQuestionForEnding(
+          String(data.text || ""),
+          this.systems.playerStatus.playerStats.time,
+        );
         const isGameOverPossessionsQuestion =
           this.systems.gameOver.isGameOverPossessionsIdentifyQuestion(String(data.text || ""));
         if (isGameOverPossessionsQuestion) {
@@ -1341,6 +1345,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
           `Status update: ${data.fieldName || data.field} = "${data.value}" (type=${data.valueType || "unknown"})`,
         );
         this.systems.playerStatus.updatePlayerStats(data.field, data.value, data);
+        this.systems.gameOver.noteDepth(this.systems.playerStatus.playerStats.dlevel);
         break;
 
       case "runtime_globals_snapshot":
@@ -1369,10 +1374,22 @@ class Nethack3DEngine implements Nethack3DEngineController {
         }
         break;
 
-      case "game_over_started":
-        this.systems.combatAttribution.triggerPlayerDeathEffects();
-        this.systems.gameOver.armGameOverUiRevealDelay();
+      case "game_over_started": {
+        // Only a death shatters the hero. Climbing out of the dungeon (or
+        // quitting) would otherwise blow up the stairs under the player.
+        const ending = this.systems.gameOver.resolveEndingAtGameOverStart(
+          this.systems.playerStatus.playerStats.time,
+        );
+        if (ending === "death") {
+          this.systems.combatAttribution.triggerPlayerDeathEffects();
+        }
+        if (ending !== "quit") {
+          // Hold NetHack's end-of-game questions back until the player has
+          // seen the death, or the escape scene, and pressed a key.
+          this.systems.gameOver.armGameOverUiRevealDelay();
+        }
         break;
+      }
 
       case "game_over_complete":
         const shouldDeferPromptReady = this.systems.promptDialogs.infoMenuBlockingActive;
@@ -1475,6 +1492,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
       this.systems.entityBillboards.entityBlobShadowTexture = null;
     }
     this.systems.entityBillboards.entityBlobShadows.clear();
+    this.systems.fogOfWar.dispose();
 
     if (this.systems.aimHighlights.fpsForwardHighlight) {
       this.systems.renderPipeline.scene.remove(this.systems.aimHighlights.fpsForwardHighlight);
@@ -1759,6 +1777,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
     this.systems.tileUpdates.flushPendingDarkCorridorInference();
     this.systems.camera.compensateTerminalWorldSpriteAspect();
     this.systems.lootReachHighlight.update(timeMs);
+    this.systems.fogOfWar.update(timeMs);
     const shouldCollectFpsDebugStats = this.systems.fpsDiagnostics.fpsDebugDisplayVisible;
     const renderStartedAtMs = shouldCollectFpsDebugStats
       ? performance.now()

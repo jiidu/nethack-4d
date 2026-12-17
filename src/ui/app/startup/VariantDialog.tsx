@@ -9,9 +9,6 @@ import type {
 import {
   t
 } from "../shared/translations";
-import {
-  requestGameQuit
-} from "../shared/platform";
 
 /**
  * NetHack 5.0 is hidden from the start menu for now; development focuses on
@@ -91,15 +88,6 @@ export function VariantDialog({
             type="button"
           >
             SLASH'EM
-          </button>
-          <button
-            className="nh3d-choice-button nh3d-character-setup-choice-button"
-            onClick={() => {
-              void requestGameQuit();
-            }}
-            type="button"
-          >
-            {t.dialogs.startup.quitGame}
           </button>
         </div>
       </div>

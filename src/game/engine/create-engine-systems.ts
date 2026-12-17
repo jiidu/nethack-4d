@@ -7,6 +7,7 @@ import { RuntimeEntityTracking } from "./world/runtime-entity-tracking";
 import { PlayerMovement } from "./world/player-movement";
 import { FreeMovement } from "./world/free-movement";
 import { LootReachHighlight } from "./effects/loot-reach-highlight";
+import { FogOfWar } from "./rendering/fog-of-war";
 import { EntityMovement } from "./world/entity-movement";
 import { CombatAttribution } from "./world/combat-attribution";
 import { RunTelemetry } from "./world/run-telemetry";
@@ -69,6 +70,7 @@ export interface EngineSystems {
   readonly playerMovement: PlayerMovement;
   readonly freeMovement: FreeMovement;
   readonly lootReachHighlight: LootReachHighlight;
+  readonly fogOfWar: FogOfWar;
   readonly entityMovement: EntityMovement;
   readonly combatAttribution: CombatAttribution;
   readonly runTelemetry: RunTelemetry;
@@ -694,6 +696,13 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get renderPipeline() { return renderPipeline; },
     get tileRendering() { return tileRendering; },
   });
+  const fogOfWar: FogOfWar = new FogOfWar({
+    get entityBillboards() { return entityBillboards; },
+    get movementInput() { return movementInput; },
+    get playerMovement() { return playerMovement; },
+    get renderPipeline() { return renderPipeline; },
+    get tileRendering() { return tileRendering; },
+  });
   const keyboardInput: KeyboardInput = new KeyboardInput({
     get audioHapticsPlatform() { return audioHapticsPlatform; },
     get freeMovement() { return freeMovement; },
@@ -908,6 +917,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     playerMovement,
     freeMovement,
     lootReachHighlight,
+    fogOfWar,
     entityMovement,
     combatAttribution,
     runTelemetry,

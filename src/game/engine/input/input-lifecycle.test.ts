@@ -284,6 +284,13 @@ describe("shared input command routing", () => {
     expect(f.sendInput).not.toHaveBeenCalled();
   });
 
+  it("runs with the G prefix when vi-keys are used instead of the number pad", () => {
+    const f = commandFixture();
+    f.commands.numberPadModeEnabled = false;
+    f.commands.sendForcedDirectionalInput("l");
+    expect(f.sendInputSequence).toHaveBeenCalledExactlyOnceWith(["G", "l"], { delayMs: undefined });
+  });
+
   it("routes position cancellation to its owner without also dismissing question state", () => {
     const f = commandFixture();
     f.positionSelection.positionInputModeActive = true;

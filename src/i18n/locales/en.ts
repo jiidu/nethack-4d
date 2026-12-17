@@ -1466,6 +1466,17 @@ export const en = {
         closeLabel: "Close new game prompt",
         title: "Return to main menu?",
         reasonFallback: "Game over",
+        escapedTitle: "You escaped the dungeon!",
+        escapedHeroFallback: "The hero",
+        escapedStory:
+          "{name} climbs the last steps into the dawn light after {time} underground, having reached dungeon level {depth}, slain {kills} foes and carried {gold} gold back to the surface.",
+        escapedStatTime: "Time",
+        escapedStatDepth: "Deepest level",
+        escapedStatLevel: "Experience level",
+        escapedStatKills: "Foes slain",
+        escapedStatGold: "Gold",
+        escapedRecords: "View records",
+        escapedContinue: "Continue",
       },
       direction: {
         cancelLabel: "Cancel direction prompt",
