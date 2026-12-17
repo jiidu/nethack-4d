@@ -1072,13 +1072,16 @@ export class InputCommands {
   }
 
   /**
-   * Step onto an adjacent square, then run a quick action there (pick up,
-   * loot, ascend, descend). NetHack only allows these on the player's own
-   * square; both keys are queued in order, so the action follows the step.
+   * Step onto an adjacent square, then run an action there (pick up, loot,
+   * stairs, eat, quaff or dip at a fountain, sit, pray, offer). NetHack only
+   * allows these on the player's own square; both keys are queued in order,
+   * so the action follows the step.
    */
   runStepThenQuickAction(directionInput: string, actionId: string): void {
-    const allowed = ["pickup", "loot", "ascend", "descend"];
-    if (!allowed.includes(actionId) || !this.dependencies.engineState.session) {
+    const quickActions = ["pickup", "loot", "ascend", "descend", "eat", "quaff"];
+    const extendedActions = ["dip", "sit", "pray", "offer"];
+    const isQuick = quickActions.includes(actionId);
+    if ((!isQuick && !extendedActions.includes(actionId)) || !this.dependencies.engineState.session) {
       return;
     }
     this.dependencies.tileContextActions.closeAnyTileContextMenu(true);
@@ -1086,7 +1089,8 @@ export class InputCommands {
       return;
     }
     this.sendInput(directionInput);
-    this.executeQuickAction(actionId, true);
+    if (isQuick) this.executeQuickAction(actionId, true);
+    else this.executeExtendedCommand(actionId, true);
   }
 
   repeatLastAction(): void {

@@ -109,19 +109,15 @@ export class AimHighlights {
         const edgeDistance = Math.min(px, py, size - px, size - py);
         const edgeNorm = edgeDistance / center;
 
-        const outerFeather = smoothstep(0.0, 0.2, edgeNorm);
-        const inwardFade = 1 - smoothstep(0.16, 0.84, edgeNorm);
-        // Slightly lower intensity than previous square profile.
-        const alpha = THREE.MathUtils.clamp(
-          outerFeather * inwardFade * 0.58,
-          0,
-          1,
-        );
+        // Thin white outline along the tile edge; the inside stays clear.
+        const outerEdge = smoothstep(0.0, 0.025, edgeNorm);
+        const innerEdge = 1 - smoothstep(0.065, 0.09, edgeNorm);
+        const alpha = THREE.MathUtils.clamp(outerEdge * innerEdge, 0, 1);
 
         const i = (y * size + x) * 4;
         data[i] = 255;
-        data[i + 1] = 238;
-        data[i + 2] = 118;
+        data[i + 1] = 255;
+        data[i + 2] = 255;
         data[i + 3] = Math.round(alpha * 255);
       }
     }
@@ -152,10 +148,10 @@ export class AimHighlights {
       );
       const material = new THREE.MeshBasicMaterial({
         map: this.ensureFpsForwardHighlightTexture(),
-        color: 0xfff6a8,
+        color: 0xffffff,
         transparent: true,
-        opacity: 0.46,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.8,
+        blending: THREE.NormalBlending,
         depthTest: true,
         depthWrite: false,
         toneMapped: false,
@@ -281,7 +277,7 @@ export class AimHighlights {
       this.fpsForwardHighlight.visible = true;
       if (this.fpsForwardHighlightMaterial) {
         const pulse = timeMs <= this.fpsAimLinePulseUntilMs ? 1 : 0.45;
-        this.fpsForwardHighlightMaterial.opacity = 0.2 + pulse * 0.32;
+        this.fpsForwardHighlightMaterial.opacity = 0.5 + pulse * 0.5;
       }
     }
   }

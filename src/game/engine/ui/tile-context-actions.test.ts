@@ -196,4 +196,24 @@ describe("FPS left-click on items", () => {
     const farChest = f.context.getFpsCrosshairActionsForTile("8,6", chest);
     expect(farChest.some((action) => action.label === "Pick Up")).toBe(false);
   });
+
+  it("offers Quaff and Dip at an adjacent fountain as step-then-act", () => {
+    const f = fixture();
+    (f.dependencies.movementInput as unknown as Record<string, unknown>).getDirectionInputFromMapDelta =
+      vi.fn((dx: number, dy: number) => (dx === 1 && dy === 0 ? "l" : null));
+    const fountain = new THREE.Mesh();
+    fountain.userData.materialKind = "fountain";
+    const actions = f.context.getFpsCrosshairActionsForTile("5,6", fountain, "water", "a fountain");
+    expect(actions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "contextual", label: "Quaff", value: "step:l:quaff" }),
+      expect.objectContaining({ kind: "contextual", label: "Dip", value: "step:l:dip" }),
+    ]));
+    expect(actions.some((action) => action.kind === "quick" && action.id === "quaff")).toBe(false);
+    const throne = new THREE.Mesh();
+    throne.userData.materialKind = "feature";
+    const throneActions = f.context.getFpsCrosshairActionsForTile("5,6", throne, "feature", "an opulent throne");
+    expect(throneActions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "contextual", label: "Sit", value: "step:l:sit" }),
+    ]));
+  });
 });

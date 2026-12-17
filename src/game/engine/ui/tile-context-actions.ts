@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { TILE_SIZE, WALL_HEIGHT } from "../../constants";
-import { classifyTileBehavior, isDoorwayCmapGlyph } from "../../glyphs/behavior";
+import {
+  classifyTileBehavior,
+  getStandOnFeatureKindForCmapGlyph,
+  isDoorwayCmapGlyph,
+  type StandOnFeatureKind,
+} from "../../glyphs/behavior";
 import {
   replaceNetHackLookDescriptionSymbol,
   resolveTerminalCellPresentation
@@ -387,6 +392,33 @@ export class TileContextActions {
     return this.dependencies.movementInput.getDirectionInputFromMapDelta(dx, dy);
   }
 
+  /** Fountain, sink, altar or throne on `key`, from the map glyph or the glance text. */
+  resolveStandOnFeatureKind(
+    key: string,
+    mesh: THREE.Mesh | null | undefined,
+    glanceText: string | null = null,
+  ): StandOnFeatureKind | null {
+    const text = String(glanceText || "").toLowerCase();
+    if (/\bfountain\b/.test(text)) return "fountain";
+    if (/\bsink\b/.test(text)) return "sink";
+    if (/\baltar\b/.test(text)) return "altar";
+    if (/\bthrone\b/.test(text)) return "throne";
+    const terrain = this.dependencies.darkCorridorInference.getKnownTerrainSnapshotForInferenceAtKey(key);
+    if (terrain && typeof terrain.glyph === "number") {
+      const kind = getStandOnFeatureKindForCmapGlyph(terrain.glyph);
+      if (kind) return kind;
+    }
+    return mesh?.userData?.materialKind === "fountain" ? "fountain" : null;
+  }
+
+  private isStandOnFeatureTile(x: number, y: number): boolean {
+    const key = `${x},${y}`;
+    const mesh = this.dependencies.tileRendering.tileMap.get(key);
+    if (!mesh || this.isMonsterTile(x, y)) return false;
+    const glanceText = this.getCachedFpsCrosshairGlanceEntry(key, Date.now())?.sourceText ?? null;
+    return this.resolveStandOnFeatureKind(key, mesh, glanceText) !== null;
+  }
+
   private isStairsTile(x: number, y: number): boolean {
     const mesh = this.dependencies.tileRendering.tileMap.get(`${x},${y}`);
     const kind = mesh?.userData?.materialKind;
@@ -420,12 +452,14 @@ export class TileContextActions {
     // Stairs within reach: offer Ascend / Descend instead of a swing.
     const isWithinReach = (x: number, y: number) =>
       Math.max(Math.abs(x - playerPos.x), Math.abs(y - playerPos.y)) <= 1;
-    if (target && this.isStairsTile(target.x, target.y) && isWithinReach(target.x, target.y)) {
+    const isReachableFeature = (x: number, y: number) =>
+      this.isStairsTile(x, y) || this.isStandOnFeatureTile(x, y);
+    if (target && isReachableFeature(target.x, target.y) && isWithinReach(target.x, target.y)) {
       this.openFpsCrosshairContextMenu();
       return true;
     }
     const aim = this.dependencies.camera.getFpsAimDirectionFromCamera();
-    if (aim && this.isStairsTile(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
+    if (aim && isReachableFeature(playerPos.x + aim.dx, playerPos.y + aim.dy)) {
       this.openFpsCrosshairContextMenu({ x: playerPos.x + aim.dx, y: playerPos.y + aim.dy });
       return true;
     }
@@ -1299,6 +1333,16 @@ export class TileContextActions {
         addContextualAction(`step-${actionId}`, label, `step:${adjacentStepInput}:${actionId}`);
       }
     };
+    /** Run here on the player's own square, or step onto an adjacent one first. */
+    const addHereOrStepAction = (actionId: string, label: string, extended = false) => {
+      if (isTargetPlayerTile) {
+        if (extended) addExtendedAction(actionId, label);
+        else addQuickAction(actionId, label);
+      } else {
+        addStepThenQuickAction(actionId, label);
+      }
+    };
+    const standOnFeature = this.resolveStandOnFeatureKind(key, mesh, glanceText);
     const isStairsUp = materialKind === "stairs_up";
     const isStairsDown = materialKind === "stairs_down";
     const supportsTipContextAction = this.dependencies.tilesetAssets.resolveRuntimeVersion() !== "slashem";
@@ -1308,8 +1352,8 @@ export class TileContextActions {
       (isTargetPlayerTile || isMonster);
 
     if (glanceSuggestCorpse) {
-      addQuickAction("pickup", "Pick Up");
-      addQuickAction("eat", "Eat");
+      addHereOrStepAction("pickup", "Pick Up");
+      addHereOrStepAction("eat", "Eat");
     }
 
     if (glanceSuggestsContainerLoot) {
@@ -1380,18 +1424,29 @@ export class TileContextActions {
       });
     }
 
-    if (materialKind === "water" || materialKind === "fountain") {
+    if (standOnFeature === "fountain" || standOnFeature === "sink") {
+      addHereOrStepAction("quaff", "Quaff");
+      if (standOnFeature === "fountain") addHereOrStepAction("dip", "Dip", true);
+    } else if (materialKind === "water" && isTargetPlayerTile) {
       addQuickAction("quaff", "Quaff");
+    }
+    if (standOnFeature === "throne") {
+      addHereOrStepAction("sit", "Sit", true);
+    }
+    if (standOnFeature === "altar") {
+      addHereOrStepAction("pray", "Pray", true);
+      addHereOrStepAction("offer", "Offer", true);
     }
 
     if (
+      standOnFeature !== null ||
       materialKind === "water" ||
       materialKind === "fountain" ||
       materialKind === "trap" ||
       materialKind === "feature"
     ) {
       addQuickAction("search", "Search");
-      addQuickAction("pickup", "Pick Up");
+      addHereOrStepAction("pickup", "Pick Up");
       return finalizeActions({
         includeCast: supportsCastContextAction,
         includeTechnique: supportsTechniqueContextAction,
@@ -1730,7 +1785,7 @@ export class TileContextActions {
         this.dependencies.aimHighlights.fpsForwardHighlight.visible = true;
         if (this.dependencies.aimHighlights.fpsForwardHighlightMaterial) {
           const pulse = timeMs <= this.dependencies.aimHighlights.fpsAimLinePulseUntilMs ? 1 : 0.45;
-          this.dependencies.aimHighlights.fpsForwardHighlightMaterial.opacity = 0.2 + pulse * 0.32;
+          this.dependencies.aimHighlights.fpsForwardHighlightMaterial.opacity = 0.5 + pulse * 0.5;
         }
         return;
       }
