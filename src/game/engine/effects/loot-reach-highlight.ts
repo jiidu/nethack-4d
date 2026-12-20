@@ -28,8 +28,25 @@ interface OutlineEntry {
   map: THREE.Texture;
 }
 
-/** Outline thickness in source-texture pixels. */
+/** Outline thickness in pixels, for a tile of REFERENCE_TILE_SIZE pixels. */
 const outlinePaddingPx = 2;
+/** Larger tiles get a proportionally thicker outline. */
+const REFERENCE_TILE_SIZE = 32;
+/** Outline textures kept in memory; the oldest is dropped beyond this. */
+const MAX_CACHED_OUTLINE_TEXTURES = 64;
+/** Outline brightness pulses between 0.2 and 1.0 at about one beat per second. */
+const PULSE_SPEED = 0.006;
+
+/** A white silhouette of an item texture, padded on every side. */
+interface OutlineTexture {
+  texture: THREE.CanvasTexture;
+  /** Outline size divided by sprite size, per axis (always > 1). */
+  padRatioX: number;
+  padRatioY: number;
+  /** Padding as a fraction of the outline texture, per axis. */
+  padX: number;
+  padY: number;
+}
 
 /**
  * In first person, items the player can reach (own square or adjacent, where
@@ -37,7 +54,7 @@ const outlinePaddingPx = 2;
  */
 export class LootReachHighlight {
   private readonly entries = new Map<string, OutlineEntry>();
-  private readonly outlineTextures = new Map<THREE.Texture, { texture: THREE.CanvasTexture; padRatioX: number; padRatioY: number; padX: number; padY: number }>();
+  private readonly outlineTextures = new Map<THREE.Texture, OutlineTexture>();
   private readonly planeGeometry = new THREE.PlaneGeometry(1, 1);
 
   constructor(private readonly dependencies: LootReachHighlightDependencies) {}
@@ -50,7 +67,7 @@ export class LootReachHighlight {
         this.removeEntry(key);
       }
     }
-    const pulse = 0.6 + 0.4 * Math.sin(timeMs * 0.006);
+    const pulse = 0.6 + 0.4 * Math.sin(timeMs * PULSE_SPEED);
     for (const [key, target] of wanted) {
       let entry = this.entries.get(key);
       if (!entry) {
@@ -102,15 +119,15 @@ export class LootReachHighlight {
     return material?.map ?? null;
   }
 
-  private getOutlineTexture(map: THREE.Texture) {
+  private getOutlineTexture(map: THREE.Texture): OutlineTexture | null {
     const cached = this.outlineTextures.get(map);
     if (cached) return cached;
     const sourceInfo = this.dependencies.billboardShatter.resolveMonsterBillboardTextureSource(map);
     if (!sourceInfo || typeof document === "undefined") return null;
     const { source, width, height } = sourceInfo;
     // Pad in proportion to the texture so thin and large tiles look alike.
-    const padX = Math.max(1, Math.round((outlinePaddingPx * width) / 32));
-    const padY = Math.max(1, Math.round((outlinePaddingPx * height) / 32));
+    const padX = Math.max(1, Math.round((outlinePaddingPx * width) / REFERENCE_TILE_SIZE));
+    const padY = Math.max(1, Math.round((outlinePaddingPx * height) / REFERENCE_TILE_SIZE));
     const canvas = document.createElement("canvas");
     canvas.width = width + padX * 2;
     canvas.height = height + padY * 2;
@@ -131,7 +148,7 @@ export class LootReachHighlight {
     texture.minFilter = map.minFilter;
     texture.colorSpace = map.colorSpace;
     texture.flipY = map.flipY;
-    const created = {
+    const created: OutlineTexture = {
       texture,
       padRatioX: canvas.width / width,
       padRatioY: canvas.height / height,
@@ -139,7 +156,8 @@ export class LootReachHighlight {
       padY: padY / canvas.height,
     };
     this.outlineTextures.set(map, created);
-    if (this.outlineTextures.size > 64) {
+    if (this.outlineTextures.size > MAX_CACHED_OUTLINE_TEXTURES) {
+      // Maps keep insertion order, so the first entry is the oldest.
       const [oldestMap, oldest] = this.outlineTextures.entries().next().value!;
       this.outlineTextures.delete(oldestMap);
       oldest.texture.dispose();

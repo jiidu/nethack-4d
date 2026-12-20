@@ -145,9 +145,21 @@ export function parseChords(chords: string): ParsedChord[] {
 }
 
 const masterVolume = 0.16;
-const fadeSeconds = 2.5;
+const fadeInSeconds = 1;
+const fadeOutSeconds = 2.5;
+/** In play, the first tune starts this long after the game does. */
+const firstGameTuneDelaySeconds = 8;
+/** In play, silence between tunes is picked at random from this range. */
 const gameSilenceSecondsMin = 60;
 const gameSilenceSecondsMax = 150;
+/** On the title screen, tunes follow each other with this short gap. */
+const titleGapSeconds = 2;
+/** Notes are scheduled slightly ahead so the first one is not cut short. */
+const scheduleLeadInSeconds = 0.1;
+/** How often to retry while the browser still blocks audio (no click or key press yet). */
+const blockedAudioRetrySeconds = 1;
+const organMelodyLevel = 0.16;
+const organChordLevel = 0.12;
 
 class BackgroundMusic {
   private context: AudioContext | null = null;
@@ -163,22 +175,24 @@ class BackgroundMusic {
     const previous = this.mode;
     this.mode = mode;
     this.clearTimer();
+
     if (mode === "off") {
       this.fadeOutAndStop();
       return;
     }
-    // Title music starts at once; in play the first tune comes after a short pause.
-    if (previous === "title" && mode === "game") {
-      this.fadeOutAndStop();
-      this.scheduleNextTune(8);
-      return;
-    }
+
     if (mode === "game") {
-      this.scheduleNextTune(8);
+      // Entering play: let any title tune fade, then wait a moment before the first game tune.
+      if (previous === "title") {
+        this.fadeOutAndStop();
+      }
+      this.scheduleNextTune(firstGameTuneDelaySeconds);
       return;
     }
+
+    // Title screen: start at once, or once the previous music has faded out.
     this.fadeOutAndStop();
-    this.scheduleNextTune(previous === "off" ? 0 : fadeSeconds);
+    this.scheduleNextTune(previous === "off" ? 0 : fadeOutSeconds);
   }
 
   private ensureContext(): AudioContext | null {
@@ -236,23 +250,32 @@ class BackgroundMusic {
     if (!context || !this.master) return;
     this.installGestureListener();
     if (context.state === "suspended") {
-      // No user gesture yet: try again shortly.
+      // The browser has not allowed audio yet (no user gesture): try again shortly.
       void context.resume().catch(() => undefined);
-      this.scheduleNextTune(1);
+      this.scheduleNextTune(blockedAudioRetrySeconds);
       return;
     }
     this.stopNodes();
     const tune = tunes[this.pickTuneIndex()];
-    const duration = this.scheduleTune(context, this.master, tune, context.currentTime + 0.1);
+    const duration = this.scheduleTune(context, this.master, tune, context.currentTime + scheduleLeadInSeconds);
+    this.rampMasterVolume(context, masterVolume, fadeInSeconds);
+    this.scheduleNextTune(duration + this.pauseAfterTuneSeconds());
+  }
+
+  private pauseAfterTuneSeconds(): number {
+    if (this.mode !== "game") {
+      return titleGapSeconds;
+    }
+    return gameSilenceSecondsMin + Math.random() * (gameSilenceSecondsMax - gameSilenceSecondsMin);
+  }
+
+  /** Smoothly moves the master volume from wherever it is now to `target`. */
+  private rampMasterVolume(context: AudioContext, target: number, seconds: number): void {
+    if (!this.master) return;
     const now = context.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(this.master.gain.value, now);
-    this.master.gain.linearRampToValueAtTime(masterVolume, now + 1);
-    const pause =
-      this.mode === "game"
-        ? gameSilenceSecondsMin + Math.random() * (gameSilenceSecondsMax - gameSilenceSecondsMin)
-        : 2;
-    this.scheduleNextTune(duration + pause);
+    this.master.gain.linearRampToValueAtTime(target, now + seconds);
   }
 
   /** Schedules every voice of one tune; returns its length in seconds. */
@@ -264,23 +287,31 @@ class BackgroundMusic {
     const totalUnits = Math.max(melodyUnits, chordUnits);
     const length = totalUnits * tune.unitSeconds;
 
+    // Melody: one note after another; rests (null frequency) only advance time.
     let time = start;
     for (const note of notes) {
       const noteLength = note.units * tune.unitSeconds;
       if (note.frequency !== null) {
-        if (tune.melodyVoice === "organ") this.playOrganNote(context, output, note.frequency, time, noteLength, 0.16);
-        else this.playLeadNote(context, output, note.frequency, time, noteLength);
+        if (tune.melodyVoice === "organ") {
+          this.playOrganNote(context, output, note.frequency, time, noteLength, organMelodyLevel);
+        } else {
+          this.playLeadNote(context, output, note.frequency, time, noteLength);
+        }
       }
       time += noteLength;
     }
+
+    // Chords run in parallel with the melody, from the same start time.
     time = start;
     for (const chord of chords) {
       const chordLength = chord.units * tune.unitSeconds;
       for (const frequency of chord.frequencies) {
-        this.playOrganNote(context, output, frequency, time, chordLength, 0.12);
+        this.playOrganNote(context, output, frequency, time, chordLength, organChordLevel);
       }
       time += chordLength;
     }
+
+    // Drones hold for the whole tune; the drum strikes every `drumEvery` units, louder every other beat.
     for (const droneNote of tune.drone) {
       const frequency = noteFrequency(droneNote);
       if (frequency !== null) this.playDrone(context, output, frequency, start, length);
@@ -293,6 +324,7 @@ class BackgroundMusic {
     return length;
   }
 
+  /** Remembers a playing source node so it can be stopped early; forgets it when it ends. */
   private track<T extends AudioScheduledSourceNode>(node: T): T {
     this.activeNodes.push(node);
     node.onended = () => {
@@ -302,8 +334,9 @@ class BackgroundMusic {
     return node;
   }
 
+  /** Recorder-like lead voice. */
   private playLeadNote(context: AudioContext, output: AudioNode, frequency: number, start: number, length: number): void {
-    // Recorder-like: a triangle with a soft square overtone and gentle vibrato.
+    // A triangle wave with a soft square overtone and gentle vibrato.
     const gain = context.createGain();
     const filter = context.createBiquadFilter();
     filter.type = "lowpass";
@@ -379,6 +412,7 @@ class BackgroundMusic {
     }
   }
 
+  /** Low, filtered sawtooth held under the tune, fading in and out slowly. */
   private playDrone(context: AudioContext, output: AudioNode, frequency: number, start: number, length: number): void {
     const oscillator = this.track(context.createOscillator());
     const gain = context.createGain();
@@ -396,8 +430,10 @@ class BackgroundMusic {
     oscillator.stop(start + length + 0.05);
   }
 
+  /** White noise for the drum, created once per audio context. */
   private noiseBuffer: AudioBuffer | null = null;
 
+  /** Tabor hit: a short burst of low, band-passed noise. */
   private playDrum(context: AudioContext, output: AudioNode, start: number, accent: boolean): void {
     if (!this.noiseBuffer) {
       this.noiseBuffer = context.createBuffer(1, Math.floor(context.sampleRate * 0.45), context.sampleRate);
@@ -418,6 +454,7 @@ class BackgroundMusic {
     source.stop(start + 0.45);
   }
 
+  /** Stops every playing voice at once (no fade). */
   private stopNodes(): void {
     for (const node of this.activeNodes.splice(0)) {
       try {
@@ -433,15 +470,12 @@ class BackgroundMusic {
     const context = this.context;
     const master = this.master;
     if (!context || !master) return;
-    const now = context.currentTime;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(master.gain.value, now);
-    master.gain.linearRampToValueAtTime(0, now + fadeSeconds);
-    const nodes = this.activeNodes.splice(0);
-    for (const node of nodes) {
+    this.rampMasterVolume(context, 0, fadeOutSeconds);
+    const stopAt = context.currentTime + fadeOutSeconds;
+    for (const node of this.activeNodes.splice(0)) {
       try {
         node.onended = null;
-        node.stop(now + fadeSeconds);
+        node.stop(stopAt);
       } catch {
         // Already stopped.
       }
