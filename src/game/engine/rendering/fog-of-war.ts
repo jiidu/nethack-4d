@@ -19,6 +19,17 @@ const FOG_CELL_COUNT = MINIMAP_WIDTH_TILES * MINIMAP_HEIGHT_TILES;
 const FOG_RECHECK_INTERVAL_MS = 120;
 const FOG_FADE_MS = 450;
 
+type MapCell = readonly [x: number, y: number];
+
+/** Packs a map square into one number, so a whole set of them is cheap to compare. */
+function cellKey(x: number, y: number): number {
+  return y * MINIMAP_WIDTH_TILES + x;
+}
+
+function cellFromKey(key: number): MapCell {
+  return [key % MINIMAP_WIDTH_TILES, Math.floor(key / MINIMAP_WIDTH_TILES)];
+}
+
 /**
  * In first person, every map square the player has not discovered yet is
  * filled with an opaque black block, so unexplored space can't be looked
@@ -57,48 +68,43 @@ export class FogOfWar {
     this.nextCheckMs = timeMs + FOG_RECHECK_INTERVAL_MS;
 
     const cells = this.collectFogCells();
-    const nextKeys = new Set<number>();
-    for (const [x, y] of cells) nextKeys.add(y * MINIMAP_WIDTH_TILES + x);
-    if (nextKeys.size === this.fogKeys.size && cells.every(([x, y]) => this.fogKeys.has(y * MINIMAP_WIDTH_TILES + x))) {
+    const nextKeys = new Set(cells.map(([x, y]) => cellKey(x, y)));
+    const unchanged =
+      nextKeys.size === this.fogKeys.size && [...nextKeys].every((key) => this.fogKeys.has(key));
+    if (unchanged) {
       return;
     }
 
     // Squares that just came into view fade out instead of popping.
-    const revealed: number[] = [];
-    for (const key of this.fogKeys) {
-      if (!nextKeys.has(key)) revealed.push(key);
-    }
+    const revealed = [...this.fogKeys].filter((key) => !nextKeys.has(key)).map(cellFromKey);
     this.fogKeys = nextKeys;
     if (revealed.length > 0) {
-      revealed.forEach((key, i) => {
-        const x = key % MINIMAP_WIDTH_TILES;
-        const y = Math.floor(key / MINIMAP_WIDTH_TILES);
-        this.matrix.makeTranslation(x * TILE_SIZE, -y * TILE_SIZE, WALL_HEIGHT / 2);
-        fadeMesh.setMatrixAt(i, this.matrix);
-      });
-      fadeMesh.count = revealed.length;
-      fadeMesh.instanceMatrix.needsUpdate = true;
-      fadeMesh.computeBoundingSphere();
+      this.placeBlocks(fadeMesh, revealed);
       this.fadeStartMs = timeMs;
       this.updateFade(timeMs);
     }
 
-    for (let i = 0; i < cells.length; i += 1) {
-      const [x, y] = cells[i];
+    this.placeBlocks(mesh, cells);
+  }
+
+  /** Puts one fog block on each given map square, and hides the rest of the mesh's instances. */
+  private placeBlocks(mesh: THREE.InstancedMesh, cells: readonly MapCell[]): void {
+    cells.forEach(([x, y], i) => {
+      // NetHack's y grows southwards; world y grows northwards.
       this.matrix.makeTranslation(x * TILE_SIZE, -y * TILE_SIZE, WALL_HEIGHT / 2);
       mesh.setMatrixAt(i, this.matrix);
-    }
+    });
     mesh.count = cells.length;
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
   }
 
   /** Squares with nothing drawn on them: never seen, so still hidden. */
-  collectFogCells(): Array<[number, number]> {
+  collectFogCells(): MapCell[] {
     const { tileMap } = this.dependencies.tileRendering;
     const { monsterBillboards } = this.dependencies.entityBillboards;
     const { playerPos } = this.dependencies.playerMovement;
-    const cells: Array<[number, number]> = [];
+    const cells: MapCell[] = [];
     // Column 0 is never part of a NetHack map.
     for (let y = 0; y < MINIMAP_HEIGHT_TILES; y += 1) {
       for (let x = 1; x < MINIMAP_WIDTH_TILES; x += 1) {

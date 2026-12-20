@@ -19,7 +19,7 @@ import type {
 } from "../shared/types";
 import type { EngineState } from "../runtime/engine-state";
 import type { GlyphTextures } from "./glyph-textures";
-import { resolveDungeonMossVariant } from "./glyph-textures";
+import { resolveDungeonMossVariant } from "./dungeon-surface-art";
 import type { Lighting } from "./lighting";
 import type { MovementInput } from "../input/movement-input";
 import type { TileRendering } from "./tile-rendering";

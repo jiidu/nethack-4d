@@ -4,7 +4,6 @@ import {
   resolveTerminalWallStrokeWidth
 } from "../../terminal/terminal-display";
 import type { TileMaterialKind } from "../../glyphs";
-import { getTrapLookKindForCmapGlyph, type TrapLookKind } from "../../glyphs/behavior";
 import type { GlyphOverlay, GlyphOverlayMap } from "../../types";
 import {
   isNh3dTilesetCombinedBackgroundRemovalForced,
@@ -19,6 +18,7 @@ import type {
 } from "../shared/types";
 import type { EngineState } from "../runtime/engine-state";
 import type { Lighting } from "./lighting";
+import { paintDungeonSurface } from "./dungeon-surface-art";
 import type { TilesetAssets } from "./tileset-assets";
 import type { VultureProjection } from "./vulture-projection";
 import type { VultureProjectionDebug } from "../diagnostics/vulture-projection-debug";
@@ -38,42 +38,62 @@ export const TILESET_CHROMA_FRINGE_TOLERANCE = 24;
 export const TILESET_CHROMA_SPECK_TOLERANCE = 48;
 const TILESET_CHROMA_FRINGE_PASSES = 2;
 
+/** Looks at the 8 pixels around (x, y); pixels outside the tile are ignored. */
+function inspectNeighbours(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+): { touchesBackground: boolean; opaqueNeighbours: number } {
+  let touchesBackground = false;
+  let opaqueNeighbours = 0;
+  for (let dy = -1; dy <= 1; dy += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      if (dx === 0 && dy === 0) continue;
+      const nx = x + dx;
+      const ny = y + dy;
+      // Outside the tile counts as neither background nor sprite.
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const neighbourAlpha = data[(ny * width + nx) * 4 + 3];
+      if (neighbourAlpha === 0) touchesBackground = true;
+      else opaqueNeighbours += 1;
+    }
+  }
+  return { touchesBackground, opaqueNeighbours };
+}
+
+/** Clears near-key fringe pixels and lone specks left after chroma keying (see above). */
 export function cleanChromaKeyFringe(
   data: Uint8ClampedArray,
   width: number,
   height: number,
   key: { r: number; g: number; b: number },
 ): void {
-  const distance = (i: number) =>
+  const distanceFromKey = (i: number) =>
     Math.max(Math.abs(data[i] - key.r), Math.abs(data[i + 1] - key.g), Math.abs(data[i + 2] - key.b));
+
+  // Each pass can expose a new edge, so repeat a couple of times.
   for (let pass = 0; pass < TILESET_CHROMA_FRINGE_PASSES; pass += 1) {
-    const clear: number[] = [];
+    // Collect first and clear afterwards, so one pass sees a consistent image.
+    const pixelsToClear: number[] = [];
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
         const i = (y * width + x) * 4;
         if (data[i + 3] === 0) continue;
-        const d = distance(i);
-        if (d > TILESET_CHROMA_SPECK_TOLERANCE) continue;
-        let touchesBackground = false;
-        let opaqueNeighbours = 0;
-        for (let dy = -1; dy <= 1; dy += 1) {
-          for (let dx = -1; dx <= 1; dx += 1) {
-            if (dx === 0 && dy === 0) continue;
-            const nx = x + dx;
-            const ny = y + dy;
-            // Outside the tile counts as neither background nor sprite.
-            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-            if (data[(ny * width + nx) * 4 + 3] === 0) touchesBackground = true;
-            else opaqueNeighbours += 1;
-          }
-        }
-        if ((touchesBackground && d <= TILESET_CHROMA_FRINGE_TOLERANCE) || opaqueNeighbours <= 1) {
-          clear.push(i);
+        const keyDistance = distanceFromKey(i);
+        if (keyDistance > TILESET_CHROMA_SPECK_TOLERANCE) continue;
+
+        const { touchesBackground, opaqueNeighbours } = inspectNeighbours(data, width, height, x, y);
+        const isFringe = touchesBackground && keyDistance <= TILESET_CHROMA_FRINGE_TOLERANCE;
+        const isSpeck = opaqueNeighbours <= 1;
+        if (isFringe || isSpeck) {
+          pixelsToClear.push(i);
         }
       }
     }
-    if (clear.length === 0) return;
-    for (const i of clear) data[i + 3] = 0;
+    if (pixelsToClear.length === 0) return;
+    for (const i of pixelsToClear) data[i + 3] = 0;
   }
 }
 
@@ -114,148 +134,6 @@ export interface GlyphTexturesDependencies {
 }
 
 /** Glyph and tile texture creation, background removal and glyph overlay resources */
-type DungeonSurface = "wall" | "floor";
-
-const DUNGEON_MOSS_COLORS: ReadonlyArray<readonly [number, number, number]> = [
-  [30, 46, 22],
-  [48, 72, 30],
-  [72, 100, 40],
-  [98, 126, 54],
-];
-
-const DUNGEON_STONE_STOPS: Record<
-  "wall",
-  { gamma: number; stops: Array<[number, [number, number, number]]> }
-> = {
-  // Near-black mortar, brown-grey stone, worn sandstone edges.
-  wall: {
-    gamma: 1.15,
-    stops: [
-      [0, [18, 14, 11]],
-      [0.35, [62, 50, 40]],
-      [0.65, [112, 95, 76]],
-      [1, [168, 150, 122]],
-    ],
-  },
-};
-
-const dungeonStoneLutCache = new Map<"wall", Uint8ClampedArray>();
-
-function getDungeonStoneLut(surface: "wall"): Uint8ClampedArray {
-  const cached = dungeonStoneLutCache.get(surface);
-  if (cached) {
-    return cached;
-  }
-  const { gamma, stops } = DUNGEON_STONE_STOPS[surface];
-  const lut = new Uint8ClampedArray(256 * 3);
-  for (let value = 0; value < 256; value += 1) {
-    const t = Math.pow(value / 255, gamma);
-    let stop = 0;
-    while (stop < stops.length - 2 && t > stops[stop + 1][0]) {
-      stop += 1;
-    }
-    const [t0, c0] = stops[stop];
-    const [t1, c1] = stops[stop + 1];
-    const f = THREE.MathUtils.clamp((t - t0) / (t1 - t0), 0, 1);
-    for (let channel = 0; channel < 3; channel += 1) {
-      lut[value * 3 + channel] = Math.round(c0[channel] + (c1[channel] - c0[channel]) * f);
-    }
-  }
-  dungeonStoneLutCache.set(surface, lut);
-  return lut;
-}
-
-function dungeonPixelHash(x: number, y: number, seed: number): number {
-  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2147483647)) >>> 0;
-  n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
-  return ((n ^ (n >>> 16)) & 0xffff) / 0xffff;
-}
-
-const COBBLE_GRID = 32;
-let dungeonCobblestonePattern: Float32Array | null = null;
-
-/**
- * Luminance of a 32x32 cobblestone tile: a 3x3 jittered Voronoi on a torus so
- * neighbouring floor squares join seamlessly, with dark mortar and grit.
- */
-function getDungeonCobblestonePattern(): Float32Array {
-  if (dungeonCobblestonePattern) {
-    return dungeonCobblestonePattern;
-  }
-  const n = COBBLE_GRID;
-  const cells = 3;
-  const points: Array<{ x: number; y: number; tone: number }> = [];
-  for (let cy = 0; cy < cells; cy += 1) {
-    for (let cx = 0; cx < cells; cx += 1) {
-      points.push({
-        x: ((cx + 0.2 + 0.6 * dungeonPixelHash(cx, cy, 1)) * n) / cells,
-        y: ((cy + 0.2 + 0.6 * dungeonPixelHash(cx, cy, 6)) * n) / cells,
-        tone: dungeonPixelHash(cx, cy, 10),
-      });
-    }
-  }
-  const pattern = new Float32Array(n * n);
-  for (let y = 0; y < n; y += 1) {
-    for (let x = 0; x < n; x += 1) {
-      let nearest = Infinity;
-      let second = Infinity;
-      let tone = 0;
-      for (const point of points) {
-        let dx = Math.abs(x + 0.5 - point.x);
-        let dy = Math.abs(y + 0.5 - point.y);
-        dx = Math.min(dx, n - dx);
-        dy = Math.min(dy, n - dy);
-        const distance = Math.hypot(dx, dy);
-        if (distance < nearest) {
-          second = nearest;
-          nearest = distance;
-          tone = point.tone;
-        } else if (distance < second) {
-          second = distance;
-        }
-      }
-      const edge = second - nearest;
-      const grit = (dungeonPixelHash(x, y, 7) - 0.5) * 14;
-      const base = 58 + tone * 22;
-      pattern[y * n + x] =
-        edge < 1.1 ? 22 + grit * 0.5 : edge < 2.2 ? base - 14 + grit : base + grit;
-    }
-  }
-  dungeonCobblestonePattern = pattern;
-  return pattern;
-}
-
-function resolveDungeonSurface(materialKind: TileMaterialKind | null): DungeonSurface | null {
-  switch (materialKind) {
-    case "wall":
-    case "dark_wall":
-      return "wall";
-    case "floor":
-    case "dark":
-      return "floor";
-    default:
-      return null;
-  }
-}
-
-/**
- * Pick a moss pattern for a map square: about half of the walls and a quarter
- * of the floors get one of four patterns, so moss doesn't repeat on every tile.
- */
-export function resolveDungeonMossVariant(
-  materialKind: TileMaterialKind | null,
-  tileX: number | null,
-  tileY: number | null,
-): number {
-  const surface = resolveDungeonSurface(materialKind);
-  if (!surface || tileX === null || tileY === null) {
-    return 0;
-  }
-  const roll = Math.floor(dungeonPixelHash(tileX, tileY, 4242) * 8);
-  const mossyRolls = surface === "wall" ? 4 : 2;
-  return roll < mossyRolls ? roll + 1 : 0;
-}
-
 export class GlyphTextures {
   constructor(private readonly dependencies: GlyphTexturesDependencies) {}
 
@@ -443,7 +321,7 @@ export class GlyphTextures {
       vultureLookup?: VultureWallProjectionLookup | null;
       projectionFamilyOverride?: VultureWallProjectionFamily | null;
       doorProjection?: VultureDoorProjectionContext | null;
-      /** 0 = no moss; 1..N picks one of the moss patterns (see resolveDungeonMossVariant). */
+      /** 0 = no moss; 1..N picks one of the moss patterns (see resolveDungeonMossVariant in dungeon-surface-art). */
       mossVariant?: number | null;
     } = {},
   ): THREE.CanvasTexture {
@@ -747,28 +625,11 @@ export class GlyphTextures {
     }
 
     if (!applyChromaKey && !this.dependencies.tilesetAssets.vultureTilesetTranslator) {
-      const dungeonSurface = resolveDungeonSurface(materialKind);
-      if (dungeonSurface === "floor") {
-        // Replace the tileset floor (and its dot marker) with cobblestone.
-        this.drawDungeonCobblestoneFloor(context, size, height, materialKind === "dark");
-      } else if (dungeonSurface === "wall") {
-        this.applyDungeonStoneWallGrade(context, size, height);
-      }
-      const trapLook =
-        materialKind === "trap" && typeof sourceContext.sourceGlyph === "number"
-          ? getTrapLookKindForCmapGlyph(sourceContext.sourceGlyph)
-          : null;
-      if (trapLook) {
-        // Replace the tileset's trap icon with a trap built into the floor.
-        this.drawDungeonCobblestoneFloor(context, size, height, false);
-        drawDungeonTrap(context, size, height, trapLook);
-      }
-      if (dungeonSurface) {
-        const mossVariant = Math.trunc(Number(sourceContext.mossVariant) || 0);
-        if (mossVariant > 0) {
-          this.applyDungeonMoss(context, size, height, mossVariant, dungeonSurface);
-        }
-      }
+      paintDungeonSurface(context, size, height, {
+        materialKind,
+        sourceGlyph: typeof sourceContext.sourceGlyph === "number" ? sourceContext.sourceGlyph : null,
+        mossVariant: Math.trunc(Number(sourceContext.mossVariant) || 0),
+      });
     }
 
     // Apply darkening if needed (for shadows/fog of war)
@@ -790,119 +651,6 @@ export class GlyphTextures {
     texture.anisotropy = this.dependencies.tilesetAssets.resolveTextureAnisotropyLevel();
 
     return texture;
-  }
-
-  /**
-   * Recolor a wall tile into warm, dark dungeon stone by brightness, so cool
-   * tileset walls (such as Nevanda's teal bricks) read as a cave, not a clinic.
-   */
-  applyDungeonStoneWallGrade(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-  ): void {
-    const lut = getDungeonStoneLut("wall");
-    const imageData = context.getImageData(0, 0, width, height);
-    const data = imageData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const luminance =
-        (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
-      const lutIndex = Math.min(255, Math.max(0, Math.round(luminance))) * 3;
-      data[i] = lut[lutIndex];
-      data[i + 1] = lut[lutIndex + 1];
-      data[i + 2] = lut[lutIndex + 2];
-    }
-    context.putImageData(imageData, 0, 0);
-  }
-
-  /** Seamless pixel-art cobblestones on a 32px grid, scaled to the tile size. */
-  drawDungeonCobblestoneFloor(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    unlit: boolean,
-  ): void {
-    const pattern = getDungeonCobblestonePattern();
-    const imageData = context.createImageData(width, height);
-    const data = imageData.data;
-    const brightness = unlit ? 0.6 : 1;
-    for (let y = 0; y < height; y += 1) {
-      const gy = Math.min(COBBLE_GRID - 1, Math.floor((y * COBBLE_GRID) / height));
-      for (let x = 0; x < width; x += 1) {
-        const gx = Math.min(COBBLE_GRID - 1, Math.floor((x * COBBLE_GRID) / width));
-        const luminance = pattern[gy * COBBLE_GRID + gx] * brightness;
-        const i = (y * width + x) * 4;
-        data[i] = Math.round(luminance * 1.08);
-        data[i + 1] = Math.round(luminance * 0.95);
-        data[i + 2] = Math.round(luminance * 0.8);
-        data[i + 3] = 255;
-      }
-    }
-    context.putImageData(imageData, 0, 0);
-  }
-
-  /** Paint a few ragged clumps of pixel-art moss; the pattern depends only on the variant. */
-  applyDungeonMoss(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    variant: number,
-    surface: DungeonSurface,
-  ): void {
-    let seed = (variant * 7919 + (surface === "floor" ? 104729 : 13)) >>> 0;
-    const random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 0x100000000;
-    };
-    const minAxis = Math.min(width, height);
-    const strength = surface === "floor" ? 0.7 : 1;
-    const blobCount = 1 + Math.floor(random() * 3);
-    const blobs: Array<{ x: number; y: number; radius: number }> = [];
-    for (let b = 0; b < blobCount; b += 1) {
-      blobs.push({
-        x: random() * width,
-        y: random() * height,
-        radius: (0.12 + random() * 0.16) * minAxis * strength,
-      });
-    }
-    // Tile sources are pixel art; scale the noise grid so a 32px tile and a
-    // larger one get moss "pixels" of the same apparent size.
-    const pixelScale = Math.max(1, Math.round(minAxis / 32));
-    const imageData = context.getImageData(0, 0, width, height);
-    const data = imageData.data;
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
-        const i = (y * width + x) * 4;
-        if (data[i + 3] === 0) {
-          continue;
-        }
-        const gx = Math.floor(x / pixelScale);
-        const gy = Math.floor(y / pixelScale);
-        const cx = (gx + 0.5) * pixelScale;
-        const cy = (gy + 0.5) * pixelScale;
-        let coverage = 0;
-        for (const blob of blobs) {
-          const distance = Math.hypot(cx - blob.x, cy - blob.y) / blob.radius;
-          coverage = Math.max(coverage, 1 - distance);
-        }
-        coverage += (dungeonPixelHash(gx, gy, variant) - 0.5) * 0.45;
-        if (coverage <= 0) {
-          continue;
-        }
-        const luminance =
-          (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
-        const shade = Math.min(
-          DUNGEON_MOSS_COLORS.length - 1,
-          Math.floor(luminance * 3.2 + dungeonPixelHash(gx, gy, variant + 99) * 1.2),
-        );
-        const [mr, mg, mb] = DUNGEON_MOSS_COLORS[shade];
-        const k = Math.min(1, coverage * 2.2);
-        data[i] = Math.round(data[i] + (mr - data[i]) * k);
-        data[i + 1] = Math.round(data[i + 1] + (mg - data[i + 1]) * k);
-        data[i + 2] = Math.round(data[i + 2] + (mb - data[i + 2]) * k);
-      }
-    }
-    context.putImageData(imageData, 0, 0);
   }
 
   parseSolidChromaKeyColorHex(
@@ -1253,156 +1001,3 @@ export class GlyphTextures {
   }
 }
 
-/**
- * Draws a trap as part of the floor (on a 32-unit grid scaled to the tile):
- * a pressure plate, loose boards, iron jaws, a pit, a hole, carved runes or a
- * web, rather than a picture of what the trap does.
- */
-function drawDungeonTrap(
-  context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  kind: TrapLookKind,
-): void {
-  const sx = width / 32;
-  const sy = height / 32;
-  const px = (x: number, y: number, w: number, h: number, color: string) => {
-    context.fillStyle = color;
-    context.fillRect(Math.round(x * sx), Math.round(y * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy)));
-  };
-  context.save();
-  context.globalCompositeOperation = "source-over";
-  context.globalAlpha = 1;
-  switch (kind) {
-    case "plate": {
-      // A square slab set into the floor, its seam a dark groove.
-      px(8, 8, 16, 16, "#211a14");
-      px(9, 9, 14, 14, "#5f5548");
-      px(9, 9, 14, 1, "#786c5c");
-      px(9, 9, 1, 14, "#716553");
-      px(9, 22, 14, 1, "#3d352c");
-      px(22, 9, 1, 14, "#40382f");
-      px(12, 13, 3, 1, "#5d5347");
-      px(17, 18, 4, 1, "#5d5347");
-      for (const [x, y] of [[11, 11], [20, 11], [11, 20], [20, 20]]) {
-        px(x, y, 1, 1, "#2a221b");
-      }
-      break;
-    }
-    case "squeaky": {
-      // Three loose, worn boards laid over the stone.
-      const boards: Array<[number, string, string]> = [
-        [8, "#6b4a2c", "#8a6440"],
-        [14, "#5f4127", "#7c5937"],
-        [20, "#694829", "#86603b"],
-      ];
-      px(6, 7, 20, 19, "#1d1610");
-      for (const [y, base, light] of boards) {
-        px(7, y, 18, 5, base);
-        px(7, y, 18, 1, light);
-        px(7, y + 4, 18, 1, "#3e2a19");
-        px(10, y + 2, 5, 1, "#4f3620");
-        px(18, y + 1, 4, 1, "#4f3620");
-        px(8, y + 2, 1, 1, "#2a1c10");
-        px(23, y + 2, 1, 1, "#2a1c10");
-      }
-      break;
-    }
-    case "bear": {
-      // Open iron jaws with a trigger plate in the middle.
-      context.lineWidth = Math.max(1, 2 * sx);
-      context.strokeStyle = "#2b2a2b";
-      context.beginPath();
-      context.ellipse(16 * sx, 16 * sy, 10 * sx, 8 * sy, 0, 0, Math.PI * 2);
-      context.stroke();
-      context.lineWidth = Math.max(1, sx);
-      context.strokeStyle = "#8a8a88";
-      context.beginPath();
-      context.ellipse(16 * sx, 15.5 * sy, 10 * sx, 8 * sy, 0, Math.PI, Math.PI * 2);
-      context.stroke();
-      for (let i = 0; i < 12; i += 1) {
-        const angle = (i / 12) * Math.PI * 2;
-        const x = 16 + Math.cos(angle) * 8;
-        const y = 16 + Math.sin(angle) * 6.3;
-        px(x - 0.5, y - 0.5, 1.5, 1.5, "#a9a7a1");
-      }
-      px(13, 13, 6, 6, "#3b3733");
-      px(14, 14, 4, 4, "#5c564e");
-      px(5, 15, 3, 2, "#4a4642");
-      px(24, 15, 3, 2, "#4a4642");
-      break;
-    }
-    case "pit":
-    case "hole": {
-      // A ragged opening that falls away into darkness.
-      const deep = kind === "hole";
-      const rx = deep ? 10.5 : 11.5;
-      const ry = deep ? 9.5 : 10.5;
-      const rings: Array<[number, string]> = deep
-        ? [[1, "#2a221b"], [0.82, "#0d0a08"], [0.6, "#000000"]]
-        : [[1, "#2a221b"], [0.86, "#1a1411"], [0.62, "#0e0b09"], [0.35, "#060504"]];
-      for (const [scale, color] of rings) {
-        context.fillStyle = color;
-        context.beginPath();
-        for (let i = 0; i < 18; i += 1) {
-          const angle = (i / 18) * Math.PI * 2;
-          const jag = 0.86 + 0.14 * Math.abs(Math.sin(i * 2.7 + 1.3));
-          const x = (16 + Math.cos(angle) * rx * scale * jag) * sx;
-          const y = (16 + Math.sin(angle) * ry * scale * jag) * sy;
-          if (i === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        }
-        context.closePath();
-        context.fill();
-      }
-      // Lit upper lip of the far wall.
-      px(9, 7, 14, 1, "#3d342b");
-      break;
-    }
-    case "runes": {
-      // A faint carved circle with runes, glowing a little.
-      context.lineWidth = Math.max(1, sx);
-      context.strokeStyle = "rgba(120, 150, 210, 0.75)";
-      context.beginPath();
-      context.arc(16 * sx, 16 * sy, 10 * sx, 0, Math.PI * 2);
-      context.stroke();
-      context.strokeStyle = "rgba(90, 115, 175, 0.6)";
-      context.beginPath();
-      context.arc(16 * sx, 16 * sy, 6.5 * sx, 0, Math.PI * 2);
-      context.stroke();
-      const glow = "rgba(150, 180, 235, 0.85)";
-      for (let i = 0; i < 6; i += 1) {
-        const angle = (i / 6) * Math.PI * 2 + 0.3;
-        const x = 16 + Math.cos(angle) * 8.2;
-        const y = 16 + Math.sin(angle) * 8.2;
-        px(x - 0.5, y - 1, 1, 2, glow);
-        px(x - 0.5 + (i % 2 ? 1 : -1), y - 1, 1, 1, glow);
-      }
-      px(15, 15, 2, 2, glow);
-      break;
-    }
-    case "web": {
-      // Grey strands spun between the stones.
-      context.lineWidth = Math.max(1, 0.8 * sx);
-      context.strokeStyle = "rgba(205, 205, 200, 0.7)";
-      context.beginPath();
-      for (let i = 0; i < 8; i += 1) {
-        const angle = (i / 8) * Math.PI * 2 + 0.2;
-        context.moveTo(16 * sx, 16 * sy);
-        context.lineTo((16 + Math.cos(angle) * 15) * sx, (16 + Math.sin(angle) * 15) * sy);
-      }
-      for (const radius of [4, 8, 12]) {
-        for (let i = 0; i <= 8; i += 1) {
-          const angle = (i / 8) * Math.PI * 2 + 0.2;
-          const x = (16 + Math.cos(angle) * radius) * sx;
-          const y = (16 + Math.sin(angle) * radius) * sy;
-          if (i === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        }
-      }
-      context.stroke();
-      break;
-    }
-  }
-  context.restore();
-}
