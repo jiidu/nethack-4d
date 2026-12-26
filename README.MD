@@ -2,11 +2,13 @@
 
 **NetHack where the fourth dimension is time.**
 
-NetHack 4D is a project to build a real-time, tileless version of NetHack that stays true to the original in every other respect. Turns give way to continuous time and the grid to free movement, while the monsters, items, roles and dungeons remain the ones NetHack players know.
+NetHack 4D is a project by JP Hakoluoto to build a real-time, tileless version of NetHack that stays true to the original in every other respect. Turns give way to continuous time and the grid to free movement, while the monsters, items, roles and dungeons remain the ones NetHack players know.
 
 The aim is to bring NetHack's exciting world and story into a faster, more approachable form.
 
 **[Play in your browser](https://jiidu.github.io/nethack-4d/)**
+
+More games by me: [Jiidu Games](https://jiidu.github.io/games/).
 
 ## Project Status
 

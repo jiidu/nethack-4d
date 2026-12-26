@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { commonStrings } from "../shared/translations";
 import { nh3dBuildLabel } from "../shared/build-info";
 
+const moreGamesUrl = "https://jiidu.github.io/games/";
+
 export interface StartupLogoProps {
   asciiLogoVisible: boolean;
 }
@@ -229,7 +231,12 @@ export function StartupLogo({ asciiLogoVisible }: StartupLogoProps) {
         ref={canvasRef}
         width={logoWidth}
       />
-      <span className="nh3d-startup-logo-byline">{nh3dBuildLabel} · by JP Hakoluoto</span>
+      <span className="nh3d-startup-logo-byline">
+        {nh3dBuildLabel} · by JP Hakoluoto ·{" "}
+        <a href={moreGamesUrl} rel="noopener" target="_blank">
+          More games by me
+        </a>
+      </span>
     </h1>
   );
 }

@@ -226,6 +226,12 @@
   font-weight: 400;
   letter-spacing: 0.04em;
   text-shadow: none !important;
+
+  a {
+    color: inherit;
+    // The title lets presses through to what is behind it; the link must not.
+    pointer-events: auto;
+  }
 }
 
 // Variant name above the menu (e.g. "NetHack 3.6.7"): plain underlined text, no pill.
