@@ -8,7 +8,7 @@ The aim is to bring NetHack's exciting world and story into a faster, more appro
 
 **[Play in your browser](https://jiidu.github.io/nethack-4d/)**
 
-More games by me: [Jiidu Games](https://jiidu.github.io/games/).
+More games by me: [jiidusoft](https://jiidu.github.io/games/).
 
 ## Project Status
 
