@@ -9,6 +9,7 @@ import type { EngineState } from "../runtime/engine-state";
 import type { ExtendedCommands } from "./extended-commands";
 import type { GameOver } from "./game-over";
 import type { InputCommands } from "../input/input-commands";
+import type { InventoryActions } from "./inventory-actions";
 import type { MenuPreviews } from "./menu-previews";
 import type { Minimap } from "./minimap";
 import type { MovementInput } from "../input/movement-input";
@@ -47,8 +48,14 @@ export interface PromptDialogsDependencies {
   >;
   readonly inputCommands: Pick<
     InputCommands,
-    "pendingInventoryContextPromptCloseRequestedAtMs"
-    | "sendInput"
+    "sendInput"
+  >;
+  readonly inventoryActions: Pick<
+    InventoryActions,
+    "cancel"
+    | "handleInventoryRefreshRequested"
+    | "makeWayForInformation"
+    | "reopenDialogIfReady"
   >;
   readonly menuPreviews: Pick<
     MenuPreviews,
@@ -272,6 +279,7 @@ export class PromptDialogs {
     lines: string[],
     options: { blocking?: boolean } = {},
   ): void {
+    this.dependencies.inventoryActions.makeWayForInformation();
     this.isInfoDialogVisible = true;
     this.infoMenuBlockingActive = Boolean(options.blocking);
     this.dependencies.pointerLock.syncFpsPointerLockForUiState(false);
@@ -289,6 +297,7 @@ export class PromptDialogs {
     this.dependencies.pointerLock.syncFpsPointerLockForUiState(true);
     this.dependencies.gameOver.fulfillDeferredGameOverPromptReadyIfPossible();
     this.dependencies.tileUpdates.flushDeferredPlayerTileRefreshIfNeeded("info-menu-closed");
+    this.dependencies.inventoryActions.reopenDialogIfReady();
   }
 
   dismissBlockingInfoMenuIfNeeded(): void {
@@ -332,8 +341,13 @@ export class PromptDialogs {
   }
 
   hideInventoryDialog(): void {
+    this.dependencies.inventoryActions.cancel();
+    this.concealInventoryDialog();
+  }
+
+  /** Hides the dialog without abandoning the inventory command in progress. */
+  concealInventoryDialog(): void {
     this.isInventoryDialogVisible = false;
-    this.dependencies.inputCommands.pendingInventoryContextPromptCloseRequestedAtMs = 0;
     this.inventoryContextActionsEnabled = true;
     this.pendingInventoryDialogOptions = null;
     this.dependencies.engineState.uiAdapter.setInventory(this.buildInventoryDialogState());
@@ -352,7 +366,6 @@ export class PromptDialogs {
     if (
       !session ||
       this.inventoryRefreshInFlight ||
-      this.isInventoryDialogVisible ||
       this.dependencies.questionMenus.isInQuestion ||
       this.dependencies.directionPrompts.isInDirectionQuestion ||
       this.dependencies.positionSelection.positionInputModeActive ||
@@ -373,6 +386,7 @@ export class PromptDialogs {
     // An inventory mutation can precede a sell prompt in the same command.
     // Let the worker wait for an ordinary command prompt before sending i.
     session.sendInput(silentInventoryRefreshCommand);
+    this.dependencies.inventoryActions.handleInventoryRefreshRequested();
     return true;
   }
 

@@ -43,6 +43,7 @@ import { InputCommands } from "./input/input-commands";
 import { ExtendedCommands } from "./ui/extended-commands";
 import { QuestionMenus } from "./ui/question-menus";
 import { PromptDialogs } from "./ui/prompt-dialogs";
+import { InventoryActions } from "./ui/inventory-actions";
 import { MenuPreviews } from "./ui/menu-previews";
 import { DirectionPrompts } from "./ui/direction-prompts";
 import { MovementInput } from "./input/movement-input";
@@ -106,6 +107,7 @@ export interface EngineSystems {
   readonly extendedCommands: ExtendedCommands;
   readonly questionMenus: QuestionMenus;
   readonly promptDialogs: PromptDialogs;
+  readonly inventoryActions: InventoryActions;
   readonly menuPreviews: MenuPreviews;
   readonly directionPrompts: DirectionPrompts;
   readonly movementInput: MovementInput;
@@ -587,6 +589,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get engineState() { return engineState; },
     get extendedCommands() { return extendedCommands; },
     get gameOver() { return gameOver; },
+    get inventoryActions() { return inventoryActions; },
     get movementInput() { return movementInput; },
     get playerMovement() { return playerMovement; },
     get positionSelection() { return positionSelection; },
@@ -628,6 +631,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get extendedCommands() { return extendedCommands; },
     get gameOver() { return gameOver; },
     get inputCommands() { return inputCommands; },
+    get inventoryActions() { return inventoryActions; },
     get menuPreviews() { return menuPreviews; },
     get minimap() { return minimap; },
     get movementInput() { return movementInput; },
@@ -638,6 +642,12 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     get tileContextActions() { return tileContextActions; },
     get tileUpdates() { return tileUpdates; },
     get tilesetAssets() { return tilesetAssets; },
+  });
+  const inventoryActions: InventoryActions = new InventoryActions({
+    get engineState() { return engineState; },
+    get gameOver() { return gameOver; },
+    get promptDialogs() { return promptDialogs; },
+    get questionMenus() { return questionMenus; },
   });
   const menuPreviews: MenuPreviews = new MenuPreviews({
     get engineState() { return engineState; },
@@ -953,6 +963,7 @@ export function createEngineSystems(coordinator: EngineCoordinator): EngineSyste
     extendedCommands,
     questionMenus,
     promptDialogs,
+    inventoryActions,
     menuPreviews,
     directionPrompts,
     movementInput,

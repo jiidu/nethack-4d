@@ -64,6 +64,7 @@ Paths in this table are relative to this directory.
 | Post-action player-tile refresh intent and pending snapshots | [world/post-action-refresh.ts](world/post-action-refresh.ts) |
 | Authoritative under-player item queries and events | [world/under-player-items.ts](world/under-player-items.ts) |
 | Globals, level identity, object tile maps and reconnect replay | [world/global-snapshots.ts](world/global-snapshots.ts): `buildRuntimeGlobalsSnapshot`, `sendReconnectSnapshot` |
+| How far the hero sees in the dark (`u.nv_range`) | [world/night-vision.ts](world/night-vision.ts): `nightVisionRange`, `ensureRange` |
 | Runtime-specific window IDs | [messages/windows.ts](messages/windows.ts) |
 | Window text buffers, display files and map-window clearing | [messages/window-text.ts](messages/window-text.ts): `handleShimDisplayNhwindow`, `handleShimClearNhwindow` |
 | Text, raw-print and message-history callbacks | [messages/message-callbacks.ts](messages/message-callbacks.ts) |

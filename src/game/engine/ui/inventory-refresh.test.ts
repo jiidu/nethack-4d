@@ -18,6 +18,7 @@ function fixture() {
     extendedCommands: { metaCommandModeActive: false },
     gameOver: { gameOverState: { active: false } },
     inputCommands: { sendInput: gameplayInput },
+    inventoryActions: { handleInventoryRefreshRequested: vi.fn() },
   } as unknown as PromptDialogsDependencies);
   vi.spyOn(console, "log").mockImplementation(() => {});
   return { prompts, sendInput, gameplayInput, engineState, questionMenus };

@@ -151,16 +151,14 @@ export function InventoryContextMenu({
                     }
                     closeInventoryDropTypeMenu();
                     if (action.kind === "extended" && action.value) {
-                      if (action.armInventorySelection !== false) {
-                        // Use the special prefix to ensure the runtime intercepts it and reliably
-                        // applies it to the next inventory prompt menu without race conditions.
-                        controller?.sendInput(
-                          `__INVCTX_SELECT__:${inventoryContextMenuRenderState.accelerator}:${action.id}`,
-                        );
-                      }
-                      controller?.runExtendedCommand(action.value, {
-                        forceHashSubmission: true,
-                      });
+                      const selectedItem =
+                        action.armInventorySelection === false
+                          ? undefined
+                          : {
+                            actionId: action.id,
+                            accelerator: inventoryContextMenuRenderState.accelerator,
+                          };
+                      controller?.runInventoryExtendedCommand(action.value, selectedItem);
                     } else {
                       controller?.runInventoryItemAction(
                         action.id,

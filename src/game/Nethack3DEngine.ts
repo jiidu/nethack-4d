@@ -9,6 +9,7 @@ import { setActiveGlyphCatalog } from "./glyphs/registry";
 import type {
   Nh3dClientOptions,
   CharacterCreationConfig,
+  InventoryItemActionStep,
   Nethack3DEngineController,
   Nethack3DEngineOptions,
   PlayMode
@@ -899,7 +900,9 @@ class Nethack3DEngine implements Nethack3DEngineController {
         // Inventory mutation is a strong signal that floor stack order at the
         // player tile may have changed (pickup/drop/eat/use from floor).
         this.systems.tileUpdates.requestPlayerTileRefresh("inventory-updated-signal");
-        if (this.systems.movementInput.isFpsMode() && !this.systems.promptDialogs.pendingStartupInventoryRefresh) {
+        const isInventoryShown =
+          this.systems.movementInput.isFpsMode() || this.systems.promptDialogs.isInventoryDialogVisible;
+        if (isInventoryShown && !this.systems.promptDialogs.pendingStartupInventoryRefresh) {
           this.systems.promptDialogs.requestSilentInventoryRefresh("inventory-updated-signal");
         }
         break;
@@ -1023,6 +1026,9 @@ class Nethack3DEngine implements Nethack3DEngineController {
         break;
 
       case "position_input_state":
+        if (data.active) {
+          this.systems.inventoryActions.makeWayForMap();
+        }
         this.systems.positionSelection.setPositionInputMode(
           Boolean(data.active),
           typeof data.origin === "string" ? data.origin : null,
@@ -1111,9 +1117,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
         if (this.systems.inputCommands.tryAutoAnswerDirectionQuestionFromRepeat()) {
           break;
         }
-        if (this.systems.inputCommands.shouldCloseInventoryForPendingContextPrompt()) {
-          this.systems.promptDialogs.hideInventoryDialog();
-        }
+        this.systems.inventoryActions.makeWayForMap();
         // Special handling for direction questions - show UI and pause movement
         this.systems.directionPrompts.showDirectionQuestion(data.text);
         break;
@@ -1122,13 +1126,14 @@ class Nethack3DEngine implements Nethack3DEngineController {
         break;
 
       case "question":
+        if (this.systems.inventoryActions.tryAnswerQuestion(String(data.text || ""))) {
+          break;
+        }
         this.systems.inputCommands.repeatAutoDirectionPending = false;
         this.systems.inputCommands.repeatAutoDirectionArmedAtMs = 0;
         this.systems.inputCommands.clearRepeatDirectionCandidate();
         this.systems.inputCommands.skipNextMobileFpsClickLookPromptMessage = false;
-        if (this.systems.inputCommands.shouldCloseInventoryForPendingContextPrompt()) {
-          this.systems.promptDialogs.hideInventoryDialog();
-        }
+        this.systems.inventoryActions.makeWayForPrompt();
         this.systems.gameOver.noteQuestionForEnding(
           String(data.text || ""),
           this.systems.playerStatus.playerStats.time,
@@ -1175,9 +1180,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
         this.systems.inputCommands.repeatAutoDirectionArmedAtMs = 0;
         this.systems.inputCommands.clearRepeatDirectionCandidate();
         this.systems.inputCommands.skipNextMobileFpsClickLookPromptMessage = false;
-        if (this.systems.inputCommands.shouldCloseInventoryForPendingContextPrompt()) {
-          this.systems.promptDialogs.hideInventoryDialog();
-        }
+        this.systems.inventoryActions.makeWayForPrompt();
         this.systems.promptDialogs.showTextInputRequest(
           String(data.text || ""),
           typeof data.maxLength === "number" ? data.maxLength : 256,
@@ -1228,6 +1231,7 @@ class Nethack3DEngine implements Nethack3DEngineController {
 
         // Update inventory display if we have an inventory UI element
         this.systems.promptDialogs.updateInventoryDisplay(nextInventory);
+        this.systems.inventoryActions.handleInventoryRefreshed();
 
         break;
 
@@ -1936,6 +1940,17 @@ class Nethack3DEngine implements Nethack3DEngineController {
     itemAccelerator: string,
   ): void {
     return this.systems.inputCommands.runInventoryItemAction(actionId, itemAccelerator);
+  }
+
+  public runInventoryItemActions(steps: readonly InventoryItemActionStep[]): void {
+    return this.systems.inputCommands.runInventoryItemActions(steps);
+  }
+
+  public runInventoryExtendedCommand(
+    commandText: string,
+    selectedItem?: InventoryItemActionStep,
+  ): void {
+    return this.systems.inputCommands.runInventoryExtendedCommand(commandText, selectedItem);
   }
 
   public runInventoryItemDropCount(

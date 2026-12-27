@@ -3,6 +3,7 @@ import {
   useState
 } from "react";
 import { InventoryEquipmentView } from "./InventoryEquipmentView";
+import { InventoryStatusLine } from "./InventoryStatusLine";
 import type { NethackMenuItem, InventoryDialogState, Nethack3DEngineController, Nh3dInventoryFixedTileSizeMode } from "../../../game/ui-types";
 import AnimatedDialog from "../../modals/AnimatedDialog";
 import type * as React from "react";
@@ -158,6 +159,7 @@ export function InventoryDialog({
             inventoryContextActionsEnabled={inventoryContextActionsEnabled}
             items={inventory.items}
             onCloseItemMenu={() => setInventoryContextMenu(null)}
+            onRunSteps={(steps) => controller?.runInventoryItemActions(steps)}
             onOpenItem={(item, clientX, clientY, anchorRect, focusMenu) =>
               openInventoryContextMenu(item, clientX, clientY, anchorRect, { focusMenu })
             }
@@ -467,9 +469,7 @@ export function InventoryDialog({
         </div>
       </div>
       )}
-      <div className="nh3d-inventory-close">
-        {inventoryCloseInstructionText}
-      </div>
+      <InventoryStatusLine closeHint={inventoryCloseInstructionText} />
       <div className="nh3d-menu-actions">
         <button
           className="nh3d-menu-action-button nh3d-menu-action-cancel"

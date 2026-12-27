@@ -1,12 +1,19 @@
 import { useMemo, useState } from "react";
 import type * as React from "react";
-import type { NethackMenuItem } from "../../../game/ui-types";
+import { createPortal } from "react-dom";
+import type { InventoryItemActionStep, NethackMenuItem } from "../../../game/ui-types";
 import {
   buildEquipmentLayout,
   equipmentSlotLabels,
   type EquipmentSlotId,
   type InventoryEntry,
 } from "./equipment-slots";
+import { planEquip, planUnequip } from "./equipment-plan";
+import {
+  useEquipmentDrag,
+  type DropTarget,
+  type EquipmentDragSource,
+} from "./use-equipment-drag";
 import {
   isMenuItemTileApplicable,
   resolveMenuItemFallbackGlyph,
@@ -21,6 +28,7 @@ export interface InventoryEquipmentViewProps {
   activeAccelerator: string | null;
   onOpenItem: (item: NethackMenuItem, clientX: number, clientY: number, anchorRect: DOMRect, focusMenu: boolean) => void;
   onCloseItemMenu: () => void;
+  onRunSteps: (steps: InventoryItemActionStep[]) => void;
 }
 
 /** Slot order around the figure: [left column, right column] per row. */
@@ -55,9 +63,37 @@ export function InventoryEquipmentView({
   activeAccelerator,
   onOpenItem,
   onCloseItemMenu,
+  onRunSteps,
 }: InventoryEquipmentViewProps) {
   const layout = useMemo(() => buildEquipmentLayout(items), [items]);
   const [detailText, setDetailText] = useState<string>("");
+
+  const planDrop = ({ entry, slot }: EquipmentDragSource, target: DropTarget) => {
+    if (target.kind === "slot") {
+      return planEquip(layout.equipped, entry, target.slot);
+    }
+    return slot ? planUnequip(layout.equipped, slot) : null;
+  };
+  const { drag, beginPress, shouldIgnoreClick } = useEquipmentDrag((source, target) => {
+    const steps = planDrop(source, target);
+    if (steps) {
+      onCloseItemMenu();
+      onRunSteps(steps);
+    }
+  });
+
+  /** Marks where the dragged item can go, and the place it is over right now. */
+  const dropTargetClass = (target: DropTarget, isOver: boolean): string => {
+    if (!drag || !planDrop(drag, target)) {
+      return "";
+    }
+    return isOver ? " is-drop-target is-drop-over" : " is-drop-target";
+  };
+  const slotDropClass = (slot: EquipmentSlotId): string =>
+    dropTargetClass(
+      { kind: "slot", slot },
+      drag?.target?.kind === "slot" && drag.target.slot === slot,
+    );
 
   const renderIcon = (item: NethackMenuItem) => {
     const tileApplicable = isMenuItemTileApplicable(item);
@@ -70,7 +106,7 @@ export function InventoryEquipmentView({
     );
   };
 
-  const itemHandlers = (entry: InventoryEntry) => {
+  const itemHandlers = (entry: InventoryEntry, slot: EquipmentSlotId | null) => {
     const accelerator = itemAccelerator(entry.item);
     const text = String(entry.item.text ?? "");
     return {
@@ -78,7 +114,17 @@ export function InventoryEquipmentView({
       disabled: !inventoryContextActionsEnabled,
       onMouseEnter: () => setDetailText(text),
       onFocus: () => setDetailText(text),
+      // The browser would otherwise drag the icon image itself.
+      onDragStart: (event: React.DragEvent) => event.preventDefault(),
+      onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (inventoryContextActionsEnabled) {
+          beginPress(event, { entry, slot });
+        }
+      },
       onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        if (shouldIgnoreClick()) {
+          return;
+        }
         if (activeAccelerator && activeAccelerator === accelerator) {
           onCloseItemMenu();
           return;
@@ -95,6 +141,10 @@ export function InventoryEquipmentView({
       },
       onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
+        // A long press on a touch screen drags the item instead.
+        if (shouldIgnoreClick()) {
+          return;
+        }
         onOpenItem(entry.item, event.clientX, event.clientY, event.currentTarget.getBoundingClientRect(), false);
       },
     };
@@ -105,7 +155,11 @@ export function InventoryEquipmentView({
     const label = equipmentSlotLabels[slot];
     if (!entry) {
       return (
-        <div className={`nh3d-equipment-slot nh3d-equipment-slot-empty nh3d-equipment-slot-${slot}`} key={slot}>
+        <div
+          className={`nh3d-equipment-slot nh3d-equipment-slot-empty nh3d-equipment-slot-${slot}${slotDropClass(slot)}`}
+          data-nh3d-equipment-slot={slot}
+          key={slot}
+        >
           <span className="nh3d-equipment-slot-box" aria-hidden="true" />
           <span className="nh3d-equipment-slot-label">{label}</span>
         </div>
@@ -116,9 +170,10 @@ export function InventoryEquipmentView({
       <button
         type="button"
         key={slot}
-        className={`nh3d-equipment-slot nh3d-equipment-slot-${slot}${activeAccelerator === accelerator ? " is-selected" : ""}`}
+        className={`nh3d-equipment-slot nh3d-equipment-slot-${slot}${activeAccelerator === accelerator ? " is-selected" : ""}${slotDropClass(slot)}`}
         data-nh3d-accelerator={accelerator}
-        {...itemHandlers(entry)}
+        data-nh3d-equipment-slot={slot}
+        {...itemHandlers(entry, slot)}
       >
         <span className="nh3d-equipment-slot-box">
           {renderIcon(entry.item)}
@@ -150,7 +205,11 @@ export function InventoryEquipmentView({
             {readySlots.map((slot) => renderSlot(slot))}
           </div>
         </section>
-        <section className="nh3d-equipment-pack" aria-label="Carried">
+        <section
+          className={`nh3d-equipment-pack${dropTargetClass({ kind: "pack" }, drag?.target?.kind === "pack")}`}
+          aria-label="Carried"
+          data-nh3d-equipment-pack
+        >
           <div className="nh3d-equipment-section-title">
             Carried <span className="nh3d-equipment-count">({layout.carried.length})</span>
           </div>
@@ -166,7 +225,7 @@ export function InventoryEquipmentView({
                     key={`${accelerator}-${index}`}
                     className={`nh3d-equipment-pack-cell${activeAccelerator === accelerator ? " is-selected" : ""}`}
                     data-nh3d-accelerator={accelerator}
-                    {...itemHandlers(entry)}
+                    {...itemHandlers(entry, null)}
                   >
                     {renderIcon(entry.item)}
                     {accelerator ? <span className="nh3d-equipment-key">{accelerator}</span> : null}
@@ -178,8 +237,16 @@ export function InventoryEquipmentView({
         </section>
       </div>
       <div className="nh3d-equipment-detail" aria-live="polite">
-        {detailText || "Hover or focus an item to see it. Click it for actions."}
+        {detailText || "Hover or focus an item to see it. Click it for actions, or drag it to a slot."}
       </div>
+      {drag
+        ? createPortal(
+            <div className="nh3d-equipment-drag-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+              {renderIcon(drag.entry.item)}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

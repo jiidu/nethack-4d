@@ -10,6 +10,7 @@ import type { RuntimePersistence } from "../persistence/startup-persistence";
 import type { RuntimePointerContract } from "../abi/pointer-contract";
 import type { RuntimeCheckpointRecovery } from "../persistence/checkpoint-recovery";
 import type { RuntimeWindows } from "../messages/windows";
+import type { RuntimeNightVision } from "../world/night-vision";
 
 export function createNethackCallbackDispatcher(handleUICallback) {
   return (name, ...args) => {
@@ -57,6 +58,10 @@ export interface RuntimeBootstrapDependencies {
   readonly memory: Pick<
     RuntimeMemory,
     "installHelperCompatibilityShims"
+  >;
+  readonly nightVision: Pick<
+    RuntimeNightVision,
+    "installHeroPointerCapture"
   >;
   readonly persistence: Pick<
     RuntimePersistence,
@@ -576,6 +581,7 @@ export class RuntimeBootstrap {
     // local_callback argument decoding (observed in shim_get_ext_cmd).
     // Treat those as a no-op value to avoid worker crashes.
     this.deps.memory.installHelperCompatibilityShims();
+    this.deps.nightVision.installHeroPointerCapture();
     this.deps.pointerContract.validateRuntimePointerContract();
 
     // Start the game — ASYNCIFY pauses/resumes at each async callback boundary.
