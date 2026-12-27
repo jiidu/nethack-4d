@@ -1,5 +1,6 @@
 import { resolveSlashEmCommandInputBinding } from "../../slashem-command-capabilities";
-import { nh3dOpenCharacterSheetEventName } from "../../ui-types";
+import { nh3dOpenCharacterSheetEventName, type InventoryItemActionStep } from "../../ui-types";
+import { isWornInventoryText } from "../../helpers/inventory-text";
 import type { RepeatableActionSpec } from "../shared/types";
 import type { AudioHapticsPlatform } from "../audio/audio-haptics-platform";
 import type { Camera } from "../camera/camera";
@@ -11,6 +12,7 @@ import type { EngineMessages } from "../ui/engine-messages";
 import type { EngineState } from "../runtime/engine-state";
 import type { ExtendedCommands } from "../ui/extended-commands";
 import type { GameOver } from "../ui/game-over";
+import type { InventoryActions } from "../ui/inventory-actions";
 import type { MovementInput } from "./movement-input";
 import type { PlayerMovement } from "../world/player-movement";
 import type { PositionSelection } from "./position-selection";
@@ -87,6 +89,10 @@ export interface InputCommandsDependencies {
     | "pendingGameOverReportKind"
     | "resolveGameOverPostmortemReportKindFromQuestion"
   >;
+  readonly inventoryActions: Pick<
+    InventoryActions,
+    "enqueue"
+  >;
   readonly movementInput: Pick<
     MovementInput,
     "armFpsFireSuppression"
@@ -115,7 +121,8 @@ export interface InputCommandsDependencies {
   >;
   readonly promptDialogs: Pick<
     PromptDialogs,
-    "hideInfoMenuDialog"
+    "currentInventory"
+    | "hideInfoMenuDialog"
     | "hideInventoryDialog"
     | "hideTextInputRequest"
     | "isInventoryDialogOpen"
@@ -160,10 +167,6 @@ export interface InputCommandsDependencies {
 /** Runtime input transport, commands, repeat actions and automatic direction answers. */
 export class InputCommands {
   constructor(private readonly dependencies: InputCommandsDependencies) {}
-
-  pendingInventoryContextPromptCloseRequestedAtMs: number = 0;
-
-  readonly inventoryContextPromptCloseWindowMs: number = 2200;
 
   readonly metaInputPrefix = "__META__:";
 
@@ -259,15 +262,6 @@ export class InputCommands {
   clearRepeatDirectionCandidate(): void {
     this.repeatDirectionCandidate = null;
     this.repeatDirectionCandidateAtMs = 0;
-  }
-
-  shouldCloseInventoryForPendingContextPrompt(): boolean {
-    const requestedAt = this.pendingInventoryContextPromptCloseRequestedAtMs;
-    if (!requestedAt) {
-      return false;
-    }
-    this.pendingInventoryContextPromptCloseRequestedAtMs = 0;
-    return Date.now() - requestedAt <= this.inventoryContextPromptCloseWindowMs;
   }
 
   shouldSkipMobileFpsClickLookPromptMessageEvent(
@@ -574,6 +568,7 @@ export class InputCommands {
     autoDirectionFromFpsAim: boolean = false,
     submitDelayMs: number = 0,
     forceHashSubmission: boolean = false,
+    keepInventoryOpen: boolean = false,
   ): boolean {
     if (!normalizedCommandText || !this.dependencies.engineState.session) {
       return false;
@@ -589,7 +584,7 @@ export class InputCommands {
     }
 
     this.dependencies.promptDialogs.hideInfoMenuDialog();
-    if (this.dependencies.promptDialogs.isInventoryDialogOpen()) {
+    if (!keepInventoryOpen && this.dependencies.promptDialogs.isInventoryDialogOpen()) {
       this.dependencies.promptDialogs.hideInventoryDialog();
     }
 
@@ -908,18 +903,74 @@ export class InputCommands {
     actionId: string,
     itemAccelerator: string,
   ): void {
-    const normalizedActionId = String(actionId || "")
+    this.runInventoryItemActions([{ actionId, accelerator: itemAccelerator }]);
+  }
+
+  runInventoryItemActions(steps: readonly InventoryItemActionStep[]): void {
+    // A single command always reaches NetHack, which then explains a refusal.
+    const isPlan = steps.length > 1;
+    this.dependencies.inventoryActions.enqueue(
+      ...steps.map((step) => ({
+        submit: () =>
+          !(isPlan && this.isInventoryItemActionRedundant(step)) &&
+          this.submitInventoryItemAction(step),
+        ringFinger: step.ringFinger,
+      })),
+    );
+  }
+
+  runInventoryExtendedCommand(
+    commandText: string,
+    selectedItem?: InventoryItemActionStep,
+  ): void {
+    this.dependencies.inventoryActions.enqueue({
+      submit: () => {
+        if (!this.canExecuteRepeatableGameplayAction()) {
+          return false;
+        }
+        if (selectedItem) {
+          // The runtime applies this to the next inventory prompt, so the
+          // selection cannot race with the command that opens the prompt.
+          this.sendInput(
+            `${this.inventoryContextSelectionPrefix}${selectedItem.accelerator}:${selectedItem.actionId}`,
+          );
+        }
+        return this.executeExtendedCommand(commandText, true, false, 0, true, true);
+      },
+    });
+  }
+
+  /**
+   * An earlier step can make a later one pointless: a cursed cloak that would
+   * not come off does not need to be put back on.
+   */
+  isInventoryItemActionRedundant({ actionId, accelerator }: InventoryItemActionStep): boolean {
+    const item = this.dependencies.promptDialogs.currentInventory.find(
+      (candidate) => !candidate.isCategory && candidate.accelerator === accelerator,
+    );
+    if (!item) {
+      return true;
+    }
+    const isWorn = isWornInventoryText(String(item.text ?? ""));
+    if (actionId === "wear" || actionId === "put-on") {
+      return isWorn;
+    }
+    return (actionId === "take-off" || actionId === "remove") && !isWorn;
+  }
+
+  /** Returns whether a command was sent to NetHack. */
+  submitInventoryItemAction(step: InventoryItemActionStep): boolean {
+    const normalizedActionId = String(step.actionId || "")
       .trim()
       .toLowerCase();
-    const accelerator = String(itemAccelerator || "").trim();
+    const accelerator = String(step.accelerator || "").trim();
     if (!this.dependencies.engineState.session || !normalizedActionId || accelerator.length !== 1) {
-      return;
+      return false;
     }
 
     this.dependencies.promptDialogs.hideInfoMenuDialog();
     this.clearRepeatableAction();
     this.clearRepeatDirectionCandidate();
-    this.dependencies.promptDialogs.hideInventoryDialog();
     if (normalizedActionId === "throw" || normalizedActionId === "fire") {
       this.dependencies.audioHapticsPlatform.armPendingThrownWeaponDirectionSound();
     } else {
@@ -952,10 +1003,10 @@ export class InputCommands {
     const contextSelectionInput = `${this.inventoryContextSelectionPrefix}${accelerator}:${normalizedActionId}`;
     if (normalizedActionId === "info") {
       this.sendInputSequence([contextSelectionInput, "/"]);
-      return;
+      return true;
     }
     if (!commandKey) {
-      return;
+      return false;
     }
 
     if (normalizedActionId === "unwield") {
@@ -967,7 +1018,7 @@ export class InputCommands {
         kind: "inventory_command",
         value: "w",
       });
-      return;
+      return true;
     }
 
     this.sendInputSequence([contextSelectionInput, commandKey]);
@@ -978,22 +1029,32 @@ export class InputCommands {
       kind: "inventory_command",
       value: commandKey,
     });
+    return true;
   }
 
   runInventoryItemDropCount(
     itemAccelerator: string,
     count: number,
   ): void {
+    this.dependencies.inventoryActions.enqueue({
+      submit: () => this.submitInventoryItemDropCount(itemAccelerator, count),
+    });
+  }
+
+  /** Returns whether a command was sent to NetHack. */
+  submitInventoryItemDropCount(
+    itemAccelerator: string,
+    count: number,
+  ): boolean {
     const accelerator = String(itemAccelerator || "").trim();
     const normalizedCount = Number.isFinite(count) ? Math.trunc(count) : 0;
     if (!this.dependencies.engineState.session || accelerator.length !== 1 || normalizedCount < 1) {
-      return;
+      return false;
     }
 
     this.dependencies.promptDialogs.hideInfoMenuDialog();
     this.clearRepeatableAction();
     this.clearRepeatDirectionCandidate();
-    this.dependencies.promptDialogs.hideInventoryDialog();
 
     this.sendInputSequence([
       `${this.inventoryContextSelectionCountPrefix}${accelerator}:${String(normalizedCount)}:drop`,
@@ -1004,6 +1065,7 @@ export class InputCommands {
       kind: "inventory_command",
       value: "d",
     });
+    return true;
   }
 
   dismissFpsCrosshairContextMenu(): void {

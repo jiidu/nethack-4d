@@ -203,6 +203,16 @@ export type InfoMenuState = {
   lines: string[];
 };
 
+export type RingFinger = "left" | "right";
+
+/** One inventory command on one item, such as wearing item "d". */
+export type InventoryItemActionStep = {
+  readonly actionId: string;
+  readonly accelerator: string;
+  /** The finger to use when the item is a ring being put on. */
+  readonly ringFinger?: RingFinger;
+};
+
 export type InventoryDialogState = {
   visible: boolean;
   items: NethackMenuItem[];
@@ -1438,6 +1448,13 @@ export interface Nethack3DEngineController {
   toggleInventoryDialog(): void;
   openCharacterSheet(): void;
   runInventoryItemAction(actionId: string, itemAccelerator: string): void;
+  /** Runs the steps in order, each after the previous one has finished. */
+  runInventoryItemActions(steps: readonly InventoryItemActionStep[]): void;
+  /** Runs a # command from the inventory, on the given item if there is one. */
+  runInventoryExtendedCommand(
+    commandText: string,
+    selectedItem?: InventoryItemActionStep,
+  ): void;
   runInventoryItemDropCount(itemAccelerator: string, count: number): void;
   dismissFpsCrosshairContextMenu(): void;
   runQuickAction(

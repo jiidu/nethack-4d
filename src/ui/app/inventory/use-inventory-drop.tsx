@@ -164,7 +164,7 @@ export function useInventoryDropActions(dependencies: UseInventoryDropActionsDep
   const runInventoryDropTypeCommand = useCallback((): void => {
     closeInventoryDropTypeMenu();
     setInventoryContextMenu(null);
-    controller?.runExtendedCommand("droptype");
+    controller?.runInventoryExtendedCommand("droptype");
   }, [closeInventoryDropTypeMenu, controller]);
 
   const closeInventoryDropCountModal = useCallback((): void => {

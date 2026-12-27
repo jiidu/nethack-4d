@@ -238,3 +238,36 @@ button.nh3d-equipment-slot:focus-visible,
   color: var(--nh3d-ui-text);
   font-size: 13px;
 }
+
+// Dragging an item between the pack and the character's slots.
+.nh3d-equipment-slot.is-drop-target .nh3d-equipment-slot-box,
+.nh3d-equipment-pack.is-drop-target {
+  outline: 2px dashed var(--nh3d-ui-text-muted);
+  outline-offset: 1px;
+}
+
+.nh3d-equipment-slot.is-drop-over .nh3d-equipment-slot-box,
+.nh3d-equipment-pack.is-drop-over {
+  outline: 2px solid var(--nh3d-ui-text);
+}
+
+.nh3d-equipment-slot,
+.nh3d-equipment-pack-cell {
+  // A long press starts a drag, so it must not select text or open a callout.
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.nh3d-equipment-drag-ghost {
+  position: fixed;
+  // Above every dialog and menu; it only exists while dragging.
+  z-index: 5000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  color: var(--nh3d-ui-text);
+  opacity: 0.85;
+}
+
+.nh3d-inventory-close.nh3d-inventory-message {
+  color: var(--nh3d-ui-text);
+}

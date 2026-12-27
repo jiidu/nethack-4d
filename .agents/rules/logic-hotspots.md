@@ -265,6 +265,8 @@ Start with the [engine task-to-owner map](../../src/game/engine/README.md#code-h
 - Engine inventory handling:
   - event handling: `inventory_update` case in `handleRuntimeEvent`
   - UI display: `updateInventoryDisplay`, `showInventoryDialog` in `src/game/engine/ui/prompt-dialogs.ts`
+- `InventoryActions` in `src/game/engine/ui/inventory-actions.ts` runs commands from the open dialog one at a time. A silent inventory refresh sent after each command marks its end. Questions hide the dialog until the command ends; direction and map prompts close it.
+- Dragging between the pack and the slots: gestures in `use-equipment-drag.ts`, the resulting command steps in `equipment-plan.ts`.
 - Contextual inventory actions in the runtime use `pendingInventoryContextSelection` to route follow-up menu picks.
 - Multi-pickup uses `isInMultiPickup`, `menuSelections`, and `menuSelectionReadyCount`.
 
