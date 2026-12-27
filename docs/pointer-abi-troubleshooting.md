@@ -38,6 +38,10 @@ Hard-coded ABI profile (current design):
   - `5.0`: `stride=16`, `countOffset=8`, `itemFlagsOffset=12`.
     (`anything` in 5.0 includes `int64/uint64`, widening `struct mi` on wasm32.)
 
+- Night vision field:
+  - byte offset from `u.uz.dnum` to `u.nv_range` in `src/runtime/local/world/night-vision.ts` (`3.6.7`: 898, `5.0`: 924, `slashem`: 966).
+    `u.xray_range` must follow it. If the values there look wrong, the field is left alone and `Night vision range left unchanged` is logged.
+
 So this is not hard-coded command data, but it is a hard-coded ABI profile.
 
 ## Expected Healthy Logs

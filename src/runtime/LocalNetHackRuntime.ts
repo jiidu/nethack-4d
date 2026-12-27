@@ -252,7 +252,9 @@ class LocalNetHackRuntime {
       case "shim_get_nh_event": return this.systems.inputRequests.handleShimGetNhEvent();
       case "shim_nhgetch": return this.systems.inputRequests.handleShimNhGetch();
       case "shim_yn_function": return this.systems.questionInput.handleShimYnFunction(args);
-      case "shim_nh_poskey": return this.systems.positionInput.handleShimNhPoskey(args);
+      case "shim_nh_poskey":
+        this.systems.nightVision.ensureRange();
+        return this.systems.positionInput.handleShimNhPoskey(args);
       case "shim_getlin": return this.systems.textInput.handleShimGetlin(args);
       case "shim_get_ext_cmd":
         return this.systems.extendedCommands.handleShimGetExtCmd();

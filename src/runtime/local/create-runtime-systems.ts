@@ -20,6 +20,7 @@ import { RuntimeExtendedCommands } from "./input/extended-commands";
 import { RuntimeExtendedCommandCatalog } from "./input/extended-command-catalog";
 import { RuntimeStatus } from "./status/status";
 import { RuntimeGlobalSnapshots } from "./world/global-snapshots";
+import { RuntimeNightVision } from "./world/night-vision";
 import { RuntimeGameOver } from "./lifecycle/game-over";
 import { RuntimeAssets } from "./startup/runtime-assets";
 import { RuntimeStartupConfiguration } from "./startup/startup-configuration";
@@ -61,6 +62,7 @@ export interface RuntimeSystems {
   readonly extendedCommandCatalog: RuntimeExtendedCommandCatalog;
   readonly status: RuntimeStatus;
   readonly globalSnapshots: RuntimeGlobalSnapshots;
+  readonly nightVision: RuntimeNightVision;
   readonly gameOver: RuntimeGameOver;
   readonly assets: RuntimeAssets;
   readonly startupOptions: RuntimeStartupConfiguration;
@@ -240,6 +242,9 @@ export function createRuntimeSystems(coordinator: RuntimeCoordinator): RuntimeSy
     get gameOver() { return gameOver; },
     get globalSnapshots() { return globalSnapshots; },
   });
+  const nightVision: RuntimeNightVision = new RuntimeNightVision({
+    get coordinator() { return coordinator; },
+  });
   const globalSnapshots: RuntimeGlobalSnapshots = new RuntimeGlobalSnapshots({
     get coordinator() { return coordinator; },
     get extendedCommandCatalog() { return extendedCommandCatalog; },
@@ -284,6 +289,7 @@ export function createRuntimeSystems(coordinator: RuntimeCoordinator): RuntimeSy
     get assets() { return assets; },
     get coordinator() { return coordinator; },
     get memory() { return memory; },
+    get nightVision() { return nightVision; },
     get persistence() { return persistence; },
     get pointerContract() { return pointerContract; },
     get recovery() { return recovery; },
@@ -396,6 +402,7 @@ export function createRuntimeSystems(coordinator: RuntimeCoordinator): RuntimeSy
     extendedCommandCatalog,
     status,
     globalSnapshots,
+    nightVision,
     gameOver,
     assets,
     startupOptions,
