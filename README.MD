@@ -8,7 +8,7 @@ The aim is to bring NetHack's exciting world and story into a faster, more appro
 
 **[Play in your browser](https://jiidu.github.io/nethack-4d/)**
 
-![A dungeon corridor in first person, with a monster and a chest ahead](docs/promo-screenshot.png)
+![A dungeon room in first person with a dog and gold, the character status, the map and the messages](docs/readme-screenshot.webp)
 
 More games by me: [jiidusoft](https://jiidu.github.io/games/).
 
