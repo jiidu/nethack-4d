@@ -2,7 +2,7 @@
 
 **NetHack where the fourth dimension is time.**
 
-NetHack 4D is a project by JP Hakoluoto to build a real-time, tileless version of NetHack that stays true to the original in every other respect. Turns give way to continuous time and the grid to free movement, while the monsters, items, roles and dungeons remain the ones NetHack players know.
+NetHack 4D is a project to build a real-time, tileless version of NetHack that stays true to the original in every other respect. Turns give way to continuous time and the grid to free movement, while the monsters, items, roles and dungeons remain the ones NetHack players know.
 
 The aim is to bring NetHack's exciting world and story into a faster, more approachable form.
 
@@ -46,7 +46,7 @@ NetHack 4D runs the real NetHack game: the start menu offers NetHack 3.6.7 and S
 
 ## Credits and Origins
 
-NetHack 4D is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
+NetHack 4D is made by [JP Hakoluoto](https://github.com/jiidu). It is a fork of [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4. It is an unofficial fan project and is not affiliated with the NetHack DevTeam or the NetHack 4 variant.
 
 ## Run Locally
 

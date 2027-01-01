@@ -232,7 +232,7 @@ export function StartupLogo({ asciiLogoVisible }: StartupLogoProps) {
         width={logoWidth}
       />
       <span className="nh3d-startup-logo-byline">
-        {nh3dBuildLabel} · by JP Hakoluoto ·{" "}
+        {nh3dBuildLabel} ·{" "}
         <a href={moreGamesUrl} rel="noopener" target="_blank">
           More games by me
         </a>
