@@ -10,7 +10,7 @@ The aim is to bring NetHack's exciting world and story into a faster, more appro
 
 ![A dungeon corridor in first person, with a monster and a chest ahead](docs/promo-screenshot.png)
 
-More games by me: [jiidusoft](https://jiidu.github.io/games/).
+More games by me: [Jiidu's Workshop](https://jiidu.github.io/workshop/#games).
 
 ## Project Status
 
