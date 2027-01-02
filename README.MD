@@ -10,7 +10,7 @@ The aim is to bring NetHack's exciting world and story into a faster, more appro
 
 ![A dungeon corridor in first person, with a monster and a chest ahead](docs/promo-screenshot.png)
 
-More games by me: [jiidusoft](https://jiidu.github.io/games/).
+More games by me: [Jiidu's Workshop](https://jiidu.github.io/workshop/#games).
 
 ## Project Status
 
@@ -142,6 +142,13 @@ For task-to-file maps and ownership rules, start with the [engine guide](src/gam
 ## Credits
 
 - NetHack 3.6.7 to 5.0 tile-order translation logic is adapted from [`horlogeislux/tileto370`](https://github.com/horlogeislux/tileto370) (MIT License).
+
+## License
+
+This repository has no single license that covers all of it:
+
+- **NetHack** and its variants are under the [NetHack General Public License](imported/nethack-3.6.7/dat/license).
+- **The 3D client** comes from [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4. Its `package.json` says ISC, but the project has no license file.
 
 ## GitHub Pages Deploy
 

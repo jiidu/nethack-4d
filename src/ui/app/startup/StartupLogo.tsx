@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { commonStrings } from "../shared/translations";
 import { nh3dBuildLabel } from "../shared/build-info";
 
-const moreGamesUrl = "https://jiidu.github.io/games/";
+const moreGamesUrl = "https://jiidu.github.io/workshop/#games";
 
 export interface StartupLogoProps {
   asciiLogoVisible: boolean;
