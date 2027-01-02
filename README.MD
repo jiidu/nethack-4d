@@ -143,6 +143,13 @@ For task-to-file maps and ownership rules, start with the [engine guide](src/gam
 
 - NetHack 3.6.7 to 5.0 tile-order translation logic is adapted from [`horlogeislux/tileto370`](https://github.com/horlogeislux/tileto370) (MIT License).
 
+## License
+
+This repository has no single license that covers all of it:
+
+- **NetHack** and its variants are under the [NetHack General Public License](imported/nethack-3.6.7/dat/license).
+- **The 3D client** comes from [NetHack 3D](https://github.com/JamesIV4/nethack-3d) by JamesIV4. Its `package.json` says ISC, but the project has no license file.
+
 ## GitHub Pages Deploy
 
 1. Push this repo to GitHub.
